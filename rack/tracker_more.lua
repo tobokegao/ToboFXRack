@@ -149,7 +149,7 @@ return function(H, S)
     return hit
   end
   local function knob(track, d, p, label, cx, cy, s)
-    H.text(cx, label:upper(), 3, H.INK, cy - 15.5, "c")
+    H.text(cx, label:upper(), 3, H.INK, cy - 17, "c")
     H.knob(cx, cy, (H.knob_control(track, { fx = d.fx, name = d.name }, { p = p, name = label }, cx, cy)), H.WHITE, nil, nil, 7.5)
     H.text(cx, s, 3, H.INK, cy + 14, "c")
   end

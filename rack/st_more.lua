@@ -13,7 +13,11 @@ return function(H, S)
     { "Volume/Pan", "vp", 196, true },
   }
   function M.kind(name)
-    for _, k in ipairs(M.KINDS) do if name:find(k[1], 1, true) then return k[2] end end
+    for _, k in ipairs(M.KINDS) do
+
+      if k[2] == "vp" then if name:gsub("^JS: ", ""):find("Volume/Pan", 1, true) == 1 then return "vp" end
+      elseif name:find(k[1], 1, true) then return k[2] end
+    end
   end
   function M.width(kind) for _, k in ipairs(M.KINDS) do if k[2] == kind then return k[3] end end end
   function M.scope(kind) for _, k in ipairs(M.KINDS) do if k[2] == kind then return k[4] end end end

@@ -666,7 +666,7 @@ return function(H)
     local function k(cx, cy, nm, p, pale, txt)
       if H.uni then nm = nm:upper() end
 
-      H.text(cx, nm, H.uni and 3 or 1, pale and 0x8fa2b0 or H.INK, H.uni and cy - 20 or cy - 22 - 1.25, "c")
+      H.text(cx, nm, H.uni and 3 or 1, pale and 0x8fa2b0 or H.INK, H.uni and cy - 22 or cy - 22 - 1.25, "c")
       local v = H.knob_control(track, dd, { p = p, name = ("%s %d"):format(nm, b.i) }, cx, cy)
       H.knob(cx, cy, v, H.WHITE)
       local s = txt or select(2, r.TrackFX_GetFormattedParamValue(track, d.fx, p, ""))

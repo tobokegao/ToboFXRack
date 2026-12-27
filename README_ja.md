@@ -2,7 +2,7 @@
 
 ![TOBO FX RACK](docs/screenshot.png)
 
-[English](README.md)
+[English](README.md) ・ [説明書](docs/manual_ja.md)
 
 TOBO FX RACKは、とぼけがおが作ったREAPER用のスクリプトです。選んだトラックのFXをドッカーに横並びで表示し、プラグインのウィンドウを開かずに操作できます。
 
@@ -46,15 +46,19 @@ TOBO FX RACKは、とぼけがおが作ったREAPER用のスクリプトです�
 
 ## はじめかた
 
+画像つきの詳しい使い方と、専用のパネルの一覧は[説明書](docs/manual_ja.md)にあります。
+
 1. Actions > Show action list...を開き、`Tobo_FX_Rack.lua`を検索して実行します。そのあと、FXの入ったトラックを選びます。
 2. つまみは上下のドラッグで動かします。Shiftを押しながらだと細かく動き、ダブルクリックで初期値に戻ります。
 3. マクロの`+`をつまみへドラッグし、マクロを回します。範囲の変更とつながりの解除は、つまみの右クリックでできます。
 4. MODのパネルで種類（LFOなど）を選び、同じように`+`をつまみへドラッグします。
-5. ラックの何もない所を右クリックすると、メニューが出ます。拡大率、折りたたみ、レベルメーター、ステップシーケンサー、トラッカー、プリセット、ドッキングを選べます。
+5. ラックの何もない所を右クリックすると、メニューが出ます。拡大率、折りたたみ、レベルメーター、ステップシーケンサー、トラッカー、ノートゲート、Dynameter、プリセット、ドッキングを選べます。
 
 専用のパネルには、ヘッダーにKnobsボタンがあります。押すと普通のつまみに切り替わり、Graphを押すと戻ります。ヘッダーをダブルクリックすると、パネルを折りたためます。
 
 ## 専用のパネルがあるプラグイン
+
+[それぞれのパネルの画像](docs/manual_ja.md#専用のパネル一覧)は説明書にあります。
 
 - **EQ・フィルター**: ReaEQ、Pro-Q 3、Pro-Q 4、Neutron Equalizer、ReEQ、kHs 3-Band EQ、kHs Filter、kHs Ladder Filter、soothe2、soothe3、spiff、Fixate Midrange、TDR Infrasonic、Lindell PEX-500、Disperser、ReaFir
 - **ダイナミクス**: ReaComp、ReaLimit、Pro-C 2、Pro-C 3、Pro-L 2、SSL Native Bus Compressor 2、SSL LMC+、TDR Limiter 6、Orange Clip、Vulf Compressor、LA-210、1175 Compressor、Lindell 7X-500、UADx 1176、OTT、DynOne3、Gateway、Neutron 5 Gate、DS-10 Drum Shaper、KiloheartsのCompressor・Limiter・Clipper・Dynamics・Compactor・Gate・Transient Shaper
@@ -63,7 +67,7 @@ TOBO FX RACKは、とぼけがおが作ったREAPER用のスクリプトです�
 - **リバーブ・ディレイ・モジュレーション**: ReaVerbate、ReaDelay、Cinematic Rooms、Illusion、Little Plate、Mic Room、Megaverb、Valhalla Supermassive、Valhalla FreqEcho、Valhalla Space Modulator、EchoBoy、Little PrimalTap、Space Delay、Triad Chorus、AC Trem、TIME-1
 - **ステレオ・ルーティング**: Ozone 11 Imager、Tobo Imager、GoodhertzのMidside MatrixとPanpot、kHs Stereo、kHs Haas、Triple Fader、Channel Mapper-Downmixer、Channel Router、Mid/Side Encoder、Snap Heap
 - **修復・メーター**: RX 11の13種、Acoustic Feedback、Goodhertz Loudness、Good Dither、MI7Dynameter、Tobo Dynameter
-- **ピッチ・MIDI・楽器**: ReaTune、Graillon 3、Inner Pitch、Melodyne、ReaSamplOmatic5000、ReaSynth、ReaDrum Machine、Serum 2、XO、MIDI Performer、MIDI Arpeggiator、Poly Splitter、NULL JSFXの6種
+- **ピッチ・MIDI・楽器**: ReaTune、Graillon 3、Inner Pitch、Melodyne、ReaSamplOmatic5000、ReaSynth、ReaDrum Machine、Serum 2、XO、MIDI Performer、MIDI Arpeggiator、Poly Splitter、Tobo Note Gate、NULL JSFXの6種
 
 パネルは、作者のPCに入っているバージョンに合わせて作っています。プラグインの更新でパラメーターが変わると、名前や値がずれることがあります。その場合もKnobsの表示は使えます。
 

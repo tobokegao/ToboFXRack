@@ -2,7 +2,7 @@
 
 ![TOBO FX RACK](docs/screenshot.png)
 
-[日本語](README_ja.md)
+[日本語](README_ja.md) | [Manual](docs/manual.md)
 
 TOBO FX RACK is a REAPER script by Tobokegao. It shows the FX of the selected track side by side in a docker, each as a panel you can work on without opening the plug-in's window.
 
@@ -46,15 +46,19 @@ The rack copies its own small JSFX into `Effects/fx_rack_dock` when it first nee
 
 ## Quick start
 
+The [manual](docs/manual.md) explains everything with pictures and lists all custom panels.
+
 1. Choose Actions > Show action list..., search for `Tobo_FX_Rack.lua` and run it. Then select a track that has FX.
 2. Drag a knob up or down to change it. Hold Shift for fine steps, and double-click to reset it.
 3. Drag the `+` of a macro onto a knob, then turn the macro. Right-click the knob to set the range or remove the link.
 4. In the MOD panel, choose a modulator type (for example, LFO) and drag its `+` onto a knob in the same way.
-5. Right-click an empty part of the rack for the menu: zoom, folding, level meters, the step sequencer, the tracker, rack presets and docking.
+5. Right-click an empty part of the rack for the menu: zoom, folding, level meters, the step sequencer, the tracker, the note gate, the Dynameter, rack presets and docking.
 
 A panel made for a plug-in has a Knobs button in its header. Click it to switch to the plain knobs, and click Graph to switch back. Double-click a header to fold the panel.
 
 ## Plug-ins with their own panel
+
+The manual has [a picture of each panel](docs/manual.md#custom-panels).
 
 - **Equalizers and filters:** ReaEQ, Pro-Q 3, Pro-Q 4, Neutron Equalizer, ReEQ, kHs 3-Band EQ, kHs Filter, kHs Ladder Filter, soothe2, soothe3, spiff, Fixate Midrange, TDR Infrasonic, Lindell PEX-500, Disperser, ReaFir
 - **Dynamics:** ReaComp, ReaLimit, Pro-C 2, Pro-C 3, Pro-L 2, SSL Native Bus Compressor 2, SSL LMC+, TDR Limiter 6, Orange Clip, Vulf Compressor, LA-210, 1175 Compressor, Lindell 7X-500, UADx 1176, OTT, DynOne3, Gateway, Neutron 5 Gate, DS-10 Drum Shaper, and the Kilohearts Compressor, Limiter, Clipper, Dynamics, Compactor, Gate and Transient Shaper
@@ -63,7 +67,7 @@ A panel made for a plug-in has a Knobs button in its header. Click it to switch 
 - **Reverb, delay and modulation:** ReaVerbate, ReaDelay, Cinematic Rooms, Illusion, Little Plate, Mic Room, Megaverb, Valhalla Supermassive, Valhalla FreqEcho, Valhalla Space Modulator, EchoBoy, Little PrimalTap, Space Delay, Triad Chorus, AC Trem, TIME-1
 - **Stereo and routing:** Ozone 11 Imager, Tobo Imager, Goodhertz Midside Matrix and Panpot, kHs Stereo, kHs Haas, Triple Fader, Channel Mapper-Downmixer, Channel Router, Mid/Side Encoder, Snap Heap
 - **Repair and meters:** 13 modules of RX 11, Acoustic Feedback, Goodhertz Loudness, Good Dither, MI7Dynameter, Tobo Dynameter
-- **Pitch, MIDI and instruments:** ReaTune, Graillon 3, Inner Pitch, Melodyne, ReaSamplOmatic5000, ReaSynth, ReaDrum Machine, Serum 2, XO, MIDI Performer, MIDI Arpeggiator, Poly Splitter, and six NULL JSFX
+- **Pitch, MIDI and instruments:** ReaTune, Graillon 3, Inner Pitch, Melodyne, ReaSamplOmatic5000, ReaSynth, ReaDrum Machine, Serum 2, XO, MIDI Performer, MIDI Arpeggiator, Poly Splitter, Tobo Note Gate, and six NULL JSFX
 
 Panels were made for the versions installed on the author's computer. If an update of a plug-in changes its parameters, its panel can show wrong names or values. The Knobs view still works in that case.
 

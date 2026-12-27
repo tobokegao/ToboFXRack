@@ -175,6 +175,8 @@ return function(H0, S)
 
       elseif k[2] == "tm" then
         if name:find("^Tape Machine %d") or name:find("^TR5 Tape Machine %d") then return k[2] end
+
+      elseif k[2] == "disp" then if name:gsub("^%w+: ", "") == k[1] then return "disp" end
       elseif name:find(k[1], 1, true) then return k[2] end
     end
   end

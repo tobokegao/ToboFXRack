@@ -1,4 +1,4 @@
--- Tobo FX Rack 0.1.0 - Copyright (C) 2026 Tobokegao - AGPL-3.0 (see LICENSE and THIRD_PARTY_NOTICES.md)
+-- Tobo FX Rack 0.1.1 - Copyright (C) 2026 Tobokegao - AGPL-3.0 (see LICENSE and THIRD_PARTY_NOTICES.md)
 
 
 
@@ -115,7 +115,7 @@ function FN.beside(y, x0, x1)
   return best
 end
 local function text(x0, s, f, c, cy, align)
-  if FN.caps and f == 1 then s, f, cy = s:upper(), 3, cy + 4 end
+  if FN.caps and f == 1 then s, f, cy = s:upper(), 3, cy + 1.25 end
   local w = measure(s, f)
 
 
@@ -319,6 +319,7 @@ local function knob(cx, cy, v, face, live, rng, kr, ink)
 
 
   local X, Y, R = u(cx), u(cy), u(kr or 11)
+  if TEST and TEST.texts and TEST.texts.on and TEST.texts.k then local t = TEST.texts.k; t[#t + 1] = { X, cy * Z, R + 3.5 * Z, live ~= nil } end
   local INK = ink or INK
 
 
@@ -720,12 +721,14 @@ end
 
 
 
+
+
 function FN.plain_rows(d)
   local n = d.one_col and #d.knobs or (#d.order > 4 and 2 or 1)
   if #d.order == 0 then n = 0 end
   local tg = #d.all_toggles > 0
-  local gap = (126 - 45.5 * n - (tg and 14 or 0)) / (n + (tg and 1 or 0) + 1)
-  return M + 22 + gap + 23.5, 45.5 + gap, M + 22 + gap + (45.5 + gap) * n
+  local gap = (126 - 48 * n - (tg and 14 or 0)) / (n + (tg and 1 or 0) + 1)
+  return M + 22 + gap + 26, 48 + gap, M + 22 + gap + (48 + gap) * n
 end
 
 function FN.plain_x(d, i)
@@ -2352,13 +2355,13 @@ function FN.macro_panel(track, x0)
     local k = macros[i]
     local dm = { fx = state.macro_fx(i), name = "Macro", guid = "macros" }
     local cx = x0 + (uni and 4 or 8) + CW / 2 + ((i - 1) % 4 + (i > 8 and 4 or 0)) * CW
-    local cy = M + (uni and 48 or 49) + (((i - 1) % 8) // 4) * (uni and 54 or 56)
+    local cy = M + (uni and 52.5 or 49) + (((i - 1) % 8) // 4) * (uni and 51.5 or 56)
     local v = 0
     if dm.fx then v = knob_control(track, dm, k, cx, cy) end
 
     state.macro_pos = state.macro_pos or {}; state.macro_pos[i] = { cx, cy }
     if dm.fx and mouse.over and not drag and not link_drag and hit_circle(cx, cy, 20) then state.hsrc = { fx = dm.fx, p = i <= 8 and i - 1 or i - 9 } end
-    if uni then text(cx, k.name:match("^Macro %d+$") and k.name:upper() or k.name, 3, INK, cy - 19.5, "c")
+    if uni then text(cx, k.name:match("^Macro %d+$") and k.name:upper() or k.name, 3, INK, cy - 22, "c")
     else text(cx, k.name, 1, INK, cy - 22 - 1.25, "c") end
     knob(cx, cy, v, WHITE)
     text(cx, ("%d%%"):format(math.floor(v * 100 + 0.5)), 3, INK, cy + 18.5 - 0.5, "c")
@@ -2910,7 +2913,7 @@ function FN.mod_panel0(track, x0)
     return
   end
   local name = "Mod " .. (k + 1)
-  local cy = M + (uni and 121 or 124)
+  local cy = M + (uni and 123 or 124)
   if typ == 4 then mv.K.adsr(track, mfx, k, ex, ew, cy, name); return end
   if typ == 5 then mv.K.random(track, mfx, k, ex, ew, cy, name); return end
   if typ == 6 then mv.K.midi(track, mfx, k, ex, ew, cy, name); return end
@@ -3653,12 +3656,12 @@ function FN.panel(track, d, k, x0, dt)
     local held = reorder and reorder.guid == d.guid and reorder.moved and reorder.i == (d.page - 1) * KN + i
 
     if not kn.src and state.FO.knob_choice(track, d, kn.p, cx, cy, CW - 10, enabled, kn.name) then
-      text(cx, kn.label, uni and 3 or 1, held and BLUE or INK, uni and cy - 19.5 or cy - 22 - 1.25, "c")
+      text(cx, kn.label, uni and 3 or 1, held and BLUE or INK, uni and cy - 22 or cy - 22 - 1.25, "c")
       goto next_knob
     end
     do
     local v, live = knob_control(track, d, kn, cx, cy)
-    text(cx, kn.label, uni and 3 or 1, held and BLUE or INK, uni and cy - 19.5 or cy - 22 - 1.25, "c")
+    text(cx, kn.label, uni and 3 or 1, held and BLUE or INK, uni and cy - 22 or cy - 22 - 1.25, "c")
     knob(cx, cy, v, kn.mode == "remote" and PALE or WHITE, live, live and kn.rng or nil)
 
     if link_drag and hit_circle(cx, cy, 16) then
@@ -3754,6 +3757,15 @@ function FN.context_menu()
     end
 
     if state.track and r.ImGui_MenuItem(ctx, "Add tracker") then FN.add_tracker(state.track) end
+
+    for _, e in ipairs({ { "Add note gate", "tobo_rack_notegate.jsfx", -1000 }, { "Add Dynameter", "tobo_rack_dynameter.jsfx", -1 } }) do
+      if state.track and r.ImGui_MenuItem(ctx, e[1]) and FN.install_fx(e[2]) then
+        r.Undo_BeginBlock2(0)
+        local f = r.TrackFX_AddByName(state.track, "JS:fx_rack_dock/" .. e[2], false, e[3])
+        if f >= 0 then r.TrackFX_Show(state.track, f, 2) end
+        r.Undo_EndBlock2(0, "Tobo FX Rack: " .. e[1]:lower(), -1); state.sig = ""
+      end
+    end
     r.ImGui_Separator(ctx)
 
 
