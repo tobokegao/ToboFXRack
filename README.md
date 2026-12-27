@@ -16,7 +16,7 @@ Links use REAPER's own parameter modulation, so a project keeps working while th
 
 ## Demo
 
-[Demo video](https://github.com/tobokegao/ToboFXRack/releases/download/v0.1.0/ToboFXRack-demo.mp4) (MP4, 1080p, 1 min 41 s, with sound)
+[Demo video on YouTube](https://youtu.be/IVIohe_oS_0) (1 min 41 s)
 
 ## Requirements
 

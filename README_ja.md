@@ -16,7 +16,7 @@ TOBO FX RACKは、とぼけがおが作ったREAPER用のスクリプトです�
 
 ## デモ
 
-[デモ動画](https://github.com/tobokegao/ToboFXRack/releases/download/v0.1.0/ToboFXRack-demo.mp4)（MP4、1080p、1分41秒、音あり）
+[デモ動画（YouTube）](https://youtu.be/IVIohe_oS_0)（1分41秒）
 
 ## 必要なもの
 
