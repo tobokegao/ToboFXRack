@@ -1,0 +1,20 @@
+desc:Tobo FX Rack note (ReaTune's detected pitch)
+// Tobo FX Rack - Copyright (C) 2026 Tobokegao - AGPL-3.0 (see LICENSE and THIRD_PARTY_NOTICES.md)
+
+
+slider1:-1<-1,127,1>-note
+slider2:0<0,1,1>-held
+slider3:0<0,1000000,1>-count
+@init
+ext_noinit = 1;
+@block
+while (midirecv(ofs, m1, m2, m3)) (
+  st = m1 & 0xF0;
+  st == 0x90 && m3 > 0 ? (
+    slider1 = m2; slider2 = 1; slider3 += 1;
+  ) : (st == 0x80 || st == 0x90) ? (
+    m2 == slider1 ? slider2 = 0;
+  ) : (
+    midisend(ofs, m1, m2, m3);
+  );
+);

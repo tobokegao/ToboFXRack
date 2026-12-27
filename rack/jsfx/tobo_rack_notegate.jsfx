@@ -1,0 +1,68 @@
+desc:Tobo Note Gate (lets notes through by chance, one in N, or in a window of the beat)
+// Tobo FX Rack - Copyright (C) 2026 Tobokegao - AGPL-3.0 (see LICENSE and THIRD_PARTY_NOTICES.md)
+
+
+
+
+
+
+
+
+slider1:prob=100<0,100,1>Probability (%)
+slider2:every=1<1,16,1>One in N
+slider3:win=0<0,1,1{Off,On}>Beat window
+slider4:wlen=2<0,6,1{1/4,1/2,1,2,4,8,16}>Cycle (beats)
+slider5:wst=0<0,1,0.01>Window start
+slider6:wsz=0.5<0.01,1,0.01>Window size
+slider7:chan=0<0,16,1{All,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16}>Channel
+slider8:ng_pos=-1<-1,1,0.0001>-Rack cycle position
+slider9:ng_pass=0<0,10000000,1>-Rack notes passed
+slider10:ng_drop=0<0,10000000,1>-Rack notes dropped
+slider11:ng_last=0<0,2,1>-Rack last note (0 none, 1 passed, 2 dropped)
+
+in_pin:none
+out_pin:none
+
+@init
+ext_noinit = 1;
+ng_held = 0;
+memset(ng_held, 0, 2048);
+ng_cnt = 0;
+
+@block
+ng_len = 0.25 * 2 ^ wlen;
+ng_play = play_state & 1;
+ng_pos = (win && ng_play) ? ((beat_position / ng_len) - floor(beat_position / ng_len)) : -1;
+while (midirecv(ng_ofs, ng_m1, ng_m2, ng_m3)) (
+  ng_st = ng_m1 & 0xF0; ng_ch = ng_m1 & 0x0F;
+  ng_gated = chan == 0 || ng_ch == chan - 1;
+  ng_on = ng_st == 0x90 && ng_m3 > 0;
+  ng_off = ng_st == 0x80 || (ng_st == 0x90 && ng_m3 == 0);
+  ng_gated && ng_on ? (
+    ng_ok = 1;
+    win && ng_play ? (
+      ng_bp = beat_position + ng_ofs / srate * tempo / 60;
+      ng_ph = (ng_bp / ng_len) - floor(ng_bp / ng_len);
+      ng_e = wst + wsz;
+      ng_in = ng_e <= 1 ? (ng_ph >= wst && ng_ph < ng_e) : (ng_ph >= wst || ng_ph < ng_e - 1);
+      !ng_in ? (ng_ok = 0);
+    );
+    ng_ok ? (
+      ng_cnt += 1;
+      (ng_cnt - 1) % max(1, floor(every + 0.5)) != 0 ? (ng_ok = 0);
+    );
+    ng_ok && rand(1) * 100 >= prob ? (ng_ok = 0);
+    ng_held[ng_ch * 128 + ng_m2] = ng_ok;
+    ng_ok ? (
+      midisend(ng_ofs, ng_m1, ng_m2, ng_m3);
+      ng_pass += 1; ng_last = 1;
+    ) : (
+      ng_drop += 1; ng_last = 2;
+    );
+  ) : ng_gated && ng_off ? (
+    ng_held[ng_ch * 128 + ng_m2] ? midisend(ng_ofs, ng_m1, ng_m2, ng_m3);
+    ng_held[ng_ch * 128 + ng_m2] = 0;
+  ) : (
+    midisend(ng_ofs, ng_m1, ng_m2, ng_m3);
+  );
+);

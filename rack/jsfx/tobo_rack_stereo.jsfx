@@ -1,0 +1,85 @@
+desc:Tobo FX Rack stereo view (the sound after a plug-in: mid / side spectrum, goniometer points, correlation; passes the sound through untouched)
+// Tobo FX Rack - Copyright (C) 2026 Tobokegao - AGPL-3.0 (see LICENSE and THIRD_PARTY_NOTICES.md)
+
+
+
+
+
+
+
+
+
+
+
+
+slider1:0<0,256,1>-Id
+slider2:1<0,1000000,1>-Version
+options:gmem=tobo_rack
+in_pin:left
+in_pin:right
+out_pin:left
+out_pin:right
+
+@init
+ext_noinit = 1;
+tst_n = 4096; tst_hop = 1024;
+tst_rl = 0; tst_rr = 4096;
+tst_w = 8192;
+tst_fft = 12288;
+tst_i = 0;
+loop(4096, tst_w[tst_i] = 0.5 - 0.5 * cos(2 * $pi * tst_i / 4096); tst_rl[tst_i] = 0; tst_rr[tst_i] = 0; tst_i += 1;);
+tst_pos = 0; tst_cnt = 0; tst_sc = 0; tst_pair = 0;
+tst_ll = 0; tst_rr2 = 0; tst_lr = 0;
+tst_c = 1 - exp(-1 / (0.3 * srate));
+
+
+function tst_spec(ring, off) local(k) (
+  k = 0;
+  loop(4096,
+    tst_fft[2 * k] = ring[(tst_pos + k) % 4096] * tst_w[k];
+    tst_fft[2 * k + 1] = 0;
+    k += 1;
+  );
+  fft(tst_fft, 4096);
+  fft_permute(tst_fft, 4096);
+  k = 0;
+  loop(2049,
+    gmem[tst_base + off + k] = 10 * log10(sqr(tst_fft[2 * k]) + sqr(tst_fft[2 * k + 1]) + 0.0000000000000001);
+    k += 1;
+  );
+);
+
+@block
+tst_id = floor(slider1 + 0.5);
+tst_base = 20000000 + tst_id * 10000;
+tst_c = 1 - exp(-1 / (0.3 * srate));
+
+@sample
+tst_l = spl0; tst_r = spl1;
+tst_l != tst_l ? tst_l = 0;
+tst_r != tst_r ? tst_r = 0;
+tst_rl[tst_pos] = (tst_l + tst_r) * 0.5;
+tst_rr[tst_pos] = (tst_l - tst_r) * 0.5;
+tst_pos = (tst_pos + 1) % 4096;
+tst_ll += (tst_l * tst_l - tst_ll) * tst_c;
+tst_rr2 += (tst_r * tst_r - tst_rr2) * tst_c;
+tst_lr += (tst_l * tst_r - tst_lr) * tst_c;
+tst_id > 0 ? (
+  tst_sc = 1 - tst_sc;
+  tst_sc ? (
+    gmem[tst_base + 4400 + 2 * tst_pair] = tst_l;
+    gmem[tst_base + 4401 + 2 * tst_pair] = tst_r;
+    tst_pair = (tst_pair + 1) % 1024;
+    gmem[tst_base + 5] = tst_pair;
+  );
+  tst_cnt += 1;
+  tst_cnt >= tst_hop ? (
+    tst_cnt = 0;
+    tst_spec(tst_rl, 100);
+    tst_spec(tst_rr, 2200);
+    gmem[tst_base] = srate; gmem[tst_base + 6] = 4096;
+    gmem[tst_base + 2] = tst_ll; gmem[tst_base + 3] = tst_rr2; gmem[tst_base + 4] = tst_lr;
+    gmem[tst_base + 1] += 1;
+  );
+);
+spl0 = spl0; spl1 = spl1;

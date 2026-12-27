@@ -1,0 +1,310 @@
+desc:Tobo Step Seq
+// Tobo FX Rack - Copyright (C) 2026 Tobokegao - AGPL-3.0 (see LICENSE and THIRD_PARTY_NOTICES.md)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+slider1:0<0,3,1{A,B,C,D}>-Pattern
+slider2:0<0,1,1{Off,On}>-Follow clips when stopped
+slider3:0<0,2,1{Bar,Pattern end,Step}>-Switch at
+slider4:16<1,16,1>-Steps
+slider5:1<0,4,1{1/8,1/16,1/32,1/8T,1/16T}>-Rate
+slider6:0<0,50,1>-Swing %
+slider7:50<5,100,1>-Gate %
+slider8:10<1,16,1>-MIDI channel
+slider9:36<0,127,1>-Row 1 note
+slider10:38<0,127,1>-Row 2 note
+slider11:42<0,127,1>-Row 3 note
+slider12:46<0,127,1>-Row 4 note
+slider13:39<0,127,1>-Row 5 note
+slider14:37<0,127,1>-Row 6 note
+slider15:45<0,127,1>-Row 7 note
+slider16:49<0,127,1>-Row 8 note
+slider17:0<0,16777215,1>-A row 1 steps 1-8
+slider18:0<0,16777215,1>-A row 1 steps 9-16
+slider19:0<0,16777215,1>-A row 2 steps 1-8
+slider20:0<0,16777215,1>-A row 2 steps 9-16
+slider21:0<0,16777215,1>-A row 3 steps 1-8
+slider22:0<0,16777215,1>-A row 3 steps 9-16
+slider23:0<0,16777215,1>-A row 4 steps 1-8
+slider24:0<0,16777215,1>-A row 4 steps 9-16
+slider25:0<0,16777215,1>-A row 5 steps 1-8
+slider26:0<0,16777215,1>-A row 5 steps 9-16
+slider27:0<0,16777215,1>-A row 6 steps 1-8
+slider28:0<0,16777215,1>-A row 6 steps 9-16
+slider29:0<0,16777215,1>-A row 7 steps 1-8
+slider30:0<0,16777215,1>-A row 7 steps 9-16
+slider31:0<0,16777215,1>-A row 8 steps 1-8
+slider32:0<0,16777215,1>-A row 8 steps 9-16
+slider33:0<0,16777215,1>-B row 1 steps 1-8
+slider34:0<0,16777215,1>-B row 1 steps 9-16
+slider35:0<0,16777215,1>-B row 2 steps 1-8
+slider36:0<0,16777215,1>-B row 2 steps 9-16
+slider37:0<0,16777215,1>-B row 3 steps 1-8
+slider38:0<0,16777215,1>-B row 3 steps 9-16
+slider39:0<0,16777215,1>-B row 4 steps 1-8
+slider40:0<0,16777215,1>-B row 4 steps 9-16
+slider41:0<0,16777215,1>-B row 5 steps 1-8
+slider42:0<0,16777215,1>-B row 5 steps 9-16
+slider43:0<0,16777215,1>-B row 6 steps 1-8
+slider44:0<0,16777215,1>-B row 6 steps 9-16
+slider45:0<0,16777215,1>-B row 7 steps 1-8
+slider46:0<0,16777215,1>-B row 7 steps 9-16
+slider47:0<0,16777215,1>-B row 8 steps 1-8
+slider48:0<0,16777215,1>-B row 8 steps 9-16
+slider49:0<0,16777215,1>-C row 1 steps 1-8
+slider50:0<0,16777215,1>-C row 1 steps 9-16
+slider51:0<0,16777215,1>-C row 2 steps 1-8
+slider52:0<0,16777215,1>-C row 2 steps 9-16
+slider53:0<0,16777215,1>-C row 3 steps 1-8
+slider54:0<0,16777215,1>-C row 3 steps 9-16
+slider55:0<0,16777215,1>-C row 4 steps 1-8
+slider56:0<0,16777215,1>-C row 4 steps 9-16
+slider57:0<0,16777215,1>-C row 5 steps 1-8
+slider58:0<0,16777215,1>-C row 5 steps 9-16
+slider59:0<0,16777215,1>-C row 6 steps 1-8
+slider60:0<0,16777215,1>-C row 6 steps 9-16
+slider61:0<0,16777215,1>-C row 7 steps 1-8
+slider62:0<0,16777215,1>-C row 7 steps 9-16
+slider63:0<0,16777215,1>-C row 8 steps 1-8
+slider64:0<0,16777215,1>-C row 8 steps 9-16
+slider65:0<0,16777215,1>-D row 1 steps 1-8
+slider66:0<0,16777215,1>-D row 1 steps 9-16
+slider67:0<0,16777215,1>-D row 2 steps 1-8
+slider68:0<0,16777215,1>-D row 2 steps 9-16
+slider69:0<0,16777215,1>-D row 3 steps 1-8
+slider70:0<0,16777215,1>-D row 3 steps 9-16
+slider71:0<0,16777215,1>-D row 4 steps 1-8
+slider72:0<0,16777215,1>-D row 4 steps 9-16
+slider73:0<0,16777215,1>-D row 5 steps 1-8
+slider74:0<0,16777215,1>-D row 5 steps 9-16
+slider75:0<0,16777215,1>-D row 6 steps 1-8
+slider76:0<0,16777215,1>-D row 6 steps 9-16
+slider77:0<0,16777215,1>-D row 7 steps 1-8
+slider78:0<0,16777215,1>-D row 7 steps 9-16
+slider79:0<0,16777215,1>-D row 8 steps 1-8
+slider80:0<0,16777215,1>-D row 8 steps 9-16
+slider81:1<0,1,1{Off,On}>-Play
+slider82:-1<-1,15,1>-Step now (out)
+slider83:0<0,3,1>-Pattern now (out)
+
+in_pin:L
+in_pin:R
+in_pin:Clips L
+in_pin:Clips R
+out_pin:L
+out_pin:R
+
+@init
+ext_noinit = 1;
+
+q_off = 0; q_note = 16; q_ch = 32; i = 0; loop(8, q_off[i] = -1; i += 1;);
+ev = 100;
+cur = slider1; last_b1 = -1; was_play = 0;
+
+fo_b = 0; fo_lock = 0; fo_cnt = 0; fo_last = -10000000000; fo_pend = 0;
+
+
+ext_midi_bus = 1; ib = 2000; fo_held = 0;
+
+fo_tk_last = -10000000000; fo_tko = -1; fo_tkb = 0;
+
+function lvl(p, row, s) local(v, k) (
+  v = slider(17 + p * 16 + row * 2 + (s >= 8));
+  k = s % 8;
+  floor(v / (8 ^ k)) % 8;
+);
+
+function add_ev(o, a, b, c) local(j) (
+  ev_n < 64 ? (
+    j = ev_n;
+    while (j > 0 && ev[(j - 1) * 4] > o) ( ev[j * 4] = ev[(j - 1) * 4]; ev[j * 4 + 1] = ev[(j - 1) * 4 + 1];
+      ev[j * 4 + 2] = ev[(j - 1) * 4 + 2]; ev[j * 4 + 3] = ev[(j - 1) * 4 + 3]; j -= 1; );
+    ev[j * 4] = o; ev[j * 4 + 1] = a; ev[j * 4 + 2] = b; ev[j * 4 + 3] = c; ev_n += 1;
+  );
+);
+
+function sched(w0, w1, ob) (
+  len = slider5 == 0 ? 0.5 : slider5 == 1 ? 0.25 : slider5 == 2 ? 0.125 : slider5 == 3 ? 1 / 3 : 1 / 6;
+  sw = min(50, max(0, slider6)) / 100 * len;
+  gt = max(0.05, min(1, slider7 / 100)) * len;
+  nst = max(1, min(16, floor(slider4 + 0.5)));
+  ch = max(0, min(15, floor(slider8 + 0.5) - 1));
+  bar = ts_num * 4 / max(1, ts_denom);
+
+  r = 0; loop(8,
+    q_off[r] >= 0 && q_off[r] < w1 ? ( add_ev(max(0, floor((q_off[r] - ob) * spb)), 0x80 | q_ch[r], q_note[r], 0); q_off[r] = -1; );
+    r += 1;
+  );
+
+  s = floor((w0 - sw) / len); s < 0 ? s = 0;
+  while (s * len < w1) (
+    t = s * len + ((s % 2) == 1 ? sw : 0);
+    t >= w0 && t < w1 ? (
+
+      o = max(0, min(samplesblock - 1, floor((t - ob) * spb + 0.000001)));
+
+      slider1 != cur ? (
+        slider3 == 2 ? cur = slider1 :
+        slider3 == 1 ? ( (s % nst) == 0 ? cur = slider1; ) :
+        ( abs(s * len / bar - floor(s * len / bar + 0.5)) < 0.0001 ? cur = slider1; );
+      );
+      st = s % nst; slider82 = st; slider83 = cur;
+      r = 0; loop(8,
+        lv = lvl(cur, r, st);
+        lv > 0 ? (
+          q_off[r] >= 0 ? ( add_ev(o, 0x80 | q_ch[r], q_note[r], 0); q_off[r] = -1; );
+          nn = max(0, min(127, floor(slider(9 + r) + 0.5)));
+          add_ev(o, 0x90 | ch, nn, max(1, floor(127 * lv / 7 + 0.5)));
+          q_off[r] = t + gt; q_note[r] = nn; q_ch[r] = ch;
+
+          q_off[r] < w1 ? ( add_ev(min(samplesblock - 1, max(o + 1, floor((q_off[r] - ob) * spb))), 0x80 | ch, nn, 0); q_off[r] = -1; );
+        );
+        r += 1;
+      );
+    );
+    s += 1;
+  );
+);
+
+function fo_start(k) local(bk, bl, bn, ms, near, ws, j) (
+  bk = fo_b0 + k / spb;
+  bl = ts_num * 4 / max(1, ts_denom);
+  bn = floor(bk / bl + 0.5) * bl;
+  ms = (bk - bn) * 60 / tempo * 1000;
+  near = fo_lock && ms > -1 && ms < 15;
+  ws = near ? min(bk, bn) - 0.000001 : 0;
+
+  fo_lock && !near && fo_cnt - fo_tk_last < fo_tkw ? ( near = 1; ws = bk - 0.000001; );
+  !near ? ( fo_b0 = -k / spb; fo_lock = 1; );
+  fo_b = fo_b0 + samplesblock / spb;
+  slider81 >= 0.5 ? (
+    ev_n = 0; cur = slider1;
+    sched(ws, fo_b, fo_b0);
+    midi_bus = 0;
+    j = 0; loop(ev_n, midisend(ev[j * 4], ev[j * 4 + 1], ev[j * 4 + 2], ev[j * 4 + 3]); j += 1; );
+    was_play = 1; last_b1 = fo_b;
+  );
+);
+function flush_offs(o) local(r) (
+  r = 0; loop(8, q_off[r] >= 0 ? ( add_ev(o, 0x80 | q_ch[r], q_note[r], 0); q_off[r] = -1; ); r += 1;);
+);
+
+function fo_tick(k, isbar) local(bk, bl, tg, d, j) (
+  bk = fo_b0 + k / spb;
+  bl = ts_num * 4 / max(1, ts_denom);
+  tg = isbar ? ( fo_lock ? floor(bk / bl + 0.5) * bl : 0 ) : ( fo_lock ? floor(bk + 0.5) : -1 );
+  tg >= 0 ? (
+    d = tg - bk;
+    !fo_lock || abs(d) > 0.02 ? (
+
+      fo_b0 = tg - k / spb; fo_lock = 1;
+      fo_b = fo_b0 + samplesblock / spb;
+      slider81 >= 0.5 ? (
+        ev_n = 0; flush_offs(k); cur = slider1;
+        sched(tg - 0.000001, fo_b, fo_b0);
+        midi_bus = 0;
+        j = 0; loop(ev_n, midisend(ev[j * 4], ev[j * 4 + 1], ev[j * 4 + 2], ev[j * 4 + 3]); j += 1; );
+        was_play = 1; last_b1 = fo_b;
+      );
+    ) : (
+      fo_b0 += d; fo_b += d;
+    );
+    fo_tk_last = fo_cnt; fo_last = fo_cnt;
+  );
+);
+
+@block
+ev_n = 0;
+
+ib_n = 0; fo_mh = -1; fo_hs = fo_held; fo_tko = -1;
+while (midirecv(mo, m1, m2, m3)) (
+  midi_bus == 15 && slider2 >= 0.5 ? (
+    m2 <= 1 && (m1 & 0xE0) == 0x80 ? (
+      (m1 & 0xF0) == 0x90 && m3 > 0 && fo_tko < 0 ? ( fo_tko = mo; fo_tkb = m2 == 0; );
+    ) :
+    (m1 & 0xF0) == 0x90 && m3 > 0 ? ( fo_mh < 0 ? fo_mh = mo; fo_held += 1; ) :
+    (m1 & 0xF0) == 0x80 || (m1 & 0xF0) == 0x90 ? fo_held = max(0, fo_held - 1) :
+    (m1 & 0xF0) == 0xB0 && (m2 == 120 || m2 == 123) ? fo_held = 0;
+  ) : ib_n < 256 ? (
+    ib[ib_n * 5] = mo; ib[ib_n * 5 + 1] = m1; ib[ib_n * 5 + 2] = m2; ib[ib_n * 5 + 3] = m3; ib[ib_n * 5 + 4] = midi_bus;
+    ib_n += 1;
+  );
+);
+spb = srate * 60 / tempo;
+rp = play_state & 1;
+fo_on = slider2 >= 0.5 && !rp;
+!fo_on ? ( fo_lock = 0; fo_pend = 0; );
+fo_rel = (ts_num * 4 / max(1, ts_denom) + 1) * spb;
+fo_tkw = 1.5 * 4 / max(1, ts_denom) * spb;
+fo_b0 = fo_b; fo_i = 0;
+
+playing = (rp || (fo_on && fo_lock && fo_cnt - fo_last < fo_rel && !(fo_last == fo_tk_last && fo_cnt - fo_tk_last >= fo_tkw))) && slider81 >= 0.5;
+b0 = rp ? beat_position : fo_b0; b1 = b0 + samplesblock / spb;
+
+
+fo_nd = !rp && was_play && abs(b0 - last_b1) > 0.000001 && abs(b0 - last_b1) <= 0.02;
+(!playing && was_play) || (playing && was_play && !fo_nd && abs(b0 - last_b1) > 0.001) ? flush_offs(0);
+!playing ? ( slider82 = -1; cur = slider1; );
+playing ? (
+  !was_play ? cur = slider1;
+  sched(fo_nd ? last_b1 : b0, b1, b0);
+);
+was_play = playing; last_b1 = b1; fo_b = fo_b0 + samplesblock / spb;
+
+k = 0; j = 0;
+while (j < ib_n) (
+  mo = ib[j * 5];
+  midi_bus = 0;
+  while (k < ev_n && ev[k * 4] <= mo) ( midisend(ev[k * 4], ev[k * 4 + 1], ev[k * 4 + 2], ev[k * 4 + 3]); k += 1; );
+  midi_bus = ib[j * 5 + 4];
+  midisend(mo, ib[j * 5 + 1], ib[j * 5 + 2], ib[j * 5 + 3]);
+  j += 1;
+);
+midi_bus = 0;
+while (k < ev_n) ( midisend(ev[k * 4], ev[k * 4 + 1], ev[k * 4 + 2], ev[k * 4 + 3]); k += 1; );
+
+@sample
+fo_on ? (
+  fo_i == fo_tko ? fo_tick(fo_i, fo_tkb);
+
+
+
+  fo_lv = max(abs(spl2), abs(spl3));
+  fo_mi = fo_hs > 0 || (fo_mh >= 0 && fo_i >= fo_mh);
+  fo_lv > 0.000001 || fo_mi ? (
+
+    (fo_cnt - fo_last >= fo_rel || (fo_last == fo_tk_last && fo_cnt - fo_tk_last >= fo_tkw)) && !fo_pend ? (
+      fo_mi || fo_lv > 0.001 ? fo_start(fo_i) : ( fo_pend = 1; fo_t0 = fo_cnt; );
+    );
+    fo_last = fo_cnt;
+  );
+  fo_pend ? (
+    fo_mi || fo_lv > 0.001 ? ( fo_pend = 0; fo_start(fo_i); ) :
+    fo_cnt - fo_t0 >= srate * 0.02 ? ( fo_pend = 0; fo_start(fo_i - (fo_cnt - fo_t0)); );
+  );
+);
+fo_cnt += 1; fo_i += 1;

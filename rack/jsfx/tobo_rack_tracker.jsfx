@@ -1,0 +1,445 @@
+desc:Tobo Tracker
+// Tobo FX Rack - Copyright (C) 2026 Tobokegao - AGPL-3.0 (see LICENSE and THIRD_PARTY_NOTICES.md)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+options:gmem=tobo_rack gfx_idle
+slider1:0<0,16777215,1>-Edits
+slider2:0<0,31,1>-Table
+slider3:1<0,1,1{Off,On}>-On
+slider4:4<0,6,1{1/1,1/2,1/4,1/8,1/16,1/32,1/64}>-Rate
+slider5:0<0,2,1{Straight,Triplet,Dotted}>-Rate kind
+slider6:100<1,100,1>-Gate %
+slider7:0<0,1,1{Off,On}>-Tie
+slider8:0<0,1,1{Notes,Bend}>-Chord and later TSP as
+slider9:2<1,96,1>-Bend range (semitones)
+slider10:0<0,1,1{CC,Velocity}>-Level as
+slider11:11<1,119,1>-Level CC
+slider12:0<0,1,1{Project,Fixed}>-Tick tempo
+slider13:1<0.25,8,0.01>-Tick tempo x
+slider14:150<20,999,1>-Tick BPM
+slider15:0<0,1,1{First key,Every key}>-Restart at
+slider16:0<0,1,1{Off,On}>-Latch
+slider17:0<0,1,0.0001>-M1
+slider18:0<0,1,0.0001>-M2
+in_pin:none
+out_pin:none
+
+@init
+ext_noinit = 1;
+TBL = 0; TBP = 3072; TBC = 3104; TBG = 3136; TBCR = 3680; STN = 3712;
+TBH = 4096;
+TBRW = TBH + 16;
+ROW0 = TBRW + 16;
+TBPT = ROW0 + 16;
+KEYS = TBPT + 384;
+ONS = KEYS + 128;
+DLS = ONS + 448;
+RLS = DLS + 512;
+REF = RLS + 128;
+KDN = REF + 2048;
+QEV = KDN + 128;
+TBPT[0] = 0.00394; TBPT[1] = 0.0079; TBPT[2] = 0.01164; TBPT[3] = 0.01547; TBPT[4] = 0.02338; TBPT[5] = 0.03112; TBPT[6] = 0.0392; TBPT[7] = 0.04685; TBPT[8] = 0.05853; TBPT[9] = 0.07017; TBPT[10] = 0.08197; TBPT[11] = 0.09368; TBPT[12] = 0.10919; TBPT[13] = 0.12483; TBPT[14] = 0.1403; TBPT[15] = 0.15565;
+TBPT[16] = 0.17546; TBPT[17] = 0.19487; TBPT[18] = 0.21483; TBPT[19] = 0.23401; TBPT[20] = 0.2578; TBPT[21] = 0.28061; TBPT[22] = 0.30409; TBPT[23] = 0.32806; TBPT[24] = 0.35498; TBPT[25] = 0.38251; TBPT[26] = 0.40921; TBPT[27] = 0.43636; TBPT[28] = 0.46789; TBPT[29] = 0.49978; TBPT[30] = 0.5292; TBPT[31] = 0.56001;
+TBPT[32] = 0.59824; TBPT[33] = 0.63228; TBPT[34] = 0.66711; TBPT[35] = 0.70209; TBPT[36] = 0.73913; TBPT[37] = 0.78031; TBPT[38] = 0.81803; TBPT[39] = 0.86085; TBPT[40] = 0.8968; TBPT[41] = 0.94179; TBPT[42] = 0.98757; TBPT[43] = 1.03045; TBPT[44] = 1.07395; TBPT[45] = 1.11943; TBPT[46] = 1.17032; TBPT[47] = 1.22015;
+TBPT[48] = 1.26917; TBPT[49] = 1.32042; TBPT[50] = 1.36456; TBPT[51] = 1.42358; TBPT[52] = 1.4772; TBPT[53] = 1.53306; TBPT[54] = 1.58388; TBPT[55] = 1.64682; TBPT[56] = 1.69903; TBPT[57] = 1.75191; TBPT[58] = 1.81729; TBPT[59] = 1.87166; TBPT[60] = 1.92915; TBPT[61] = 1.99725; TBPT[62] = 2.08536; TBPT[63] = 2.13697;
+TBPT[64] = 2.19172; TBPT[65] = 2.26683; TBPT[66] = 2.34279; TBPT[67] = 2.37702; TBPT[68] = 2.47741; TBPT[69] = 2.53595; TBPT[70] = 2.6153; TBPT[71] = 2.65192; TBPT[72] = 2.75657; TBPT[73] = 2.81836; TBPT[74] = 2.88097; TBPT[75] = 2.96489; TBPT[76] = 3.03246; TBPT[77] = 3.115; TBPT[78] = 3.19793; TBPT[79] = 3.28126;
+TBPT[80] = 3.34403; TBPT[81] = 3.42807; TBPT[82] = 3.51252; TBPT[83] = 3.59738; TBPT[84] = 3.68266; TBPT[85] = 3.78986; TBPT[86] = 3.8761; TBPT[87] = 3.96277; TBPT[88] = 4.04988; TBPT[89] = 4.13742; TBPT[90] = 4.22542; TBPT[91] = 4.31386; TBPT[92] = 4.40275; TBPT[93] = 4.49211; TBPT[94] = 4.58192; TBPT[95] = 4.67221;
+TBPT[96] = 4.78573; TBPT[97] = 4.87709; TBPT[98] = 4.96894; TBPT[99] = 5.06127; TBPT[100] = 5.17738; TBPT[101] = 5.27083; TBPT[102] = 5.3648; TBPT[103] = 5.45927; TBPT[104] = 5.57809; TBPT[105] = 5.67374; TBPT[106] = 5.79405; TBPT[107] = 5.8909; TBPT[108] = 6.01273; TBPT[109] = 6.11082; TBPT[110] = 6.20947; TBPT[111] = 6.33357;
+TBPT[112] = 6.4335; TBPT[113] = 6.55922; TBPT[114] = 6.66047; TBPT[115] = 6.78786; TBPT[116] = 6.91619; TBPT[117] = 7.01955; TBPT[118] = 7.14962; TBPT[119] = 7.25439; TBPT[120] = 7.38624; TBPT[121] = 7.49245; TBPT[122] = 7.62614; TBPT[123] = 7.76086; TBPT[124] = 7.86941; TBPT[125] = 8.00605; TBPT[126] = 8.11614;
+TBPT[128] = 0.01526; TBPT[129] = 0.03079; TBPT[130] = 0.04657; TBPT[131] = 0.06268; TBPT[132] = 0.09226; TBPT[133] = 0.12526; TBPT[134] = 0.15585; TBPT[135] = 0.18739; TBPT[136] = 0.23564; TBPT[137] = 0.28121; TBPT[138] = 0.32747; TBPT[139] = 0.37448; TBPT[140] = 0.4369; TBPT[141] = 0.49891; TBPT[142] = 0.56228; TBPT[143] = 0.62488;
+TBPT[144] = 0.70081; TBPT[145] = 0.78011; TBPT[146] = 0.86146; TBPT[147] = 0.94012; TBPT[148] = 1.03317; TBPT[149] = 1.12228; TBPT[150] = 1.2202; TBPT[151] = 1.31792; TBPT[152] = 1.42322; TBPT[153] = 1.52888; TBPT[154] = 1.63898; TBPT[155] = 1.75114; TBPT[156] = 1.87277; TBPT[157] = 1.98203; TBPT[158] = 2.11102; TBPT[159] = 2.24468;
+TBPT[160] = 2.41278; TBPT[161] = 2.53805; TBPT[162] = 2.71575; TBPT[163] = 2.82061; TBPT[164] = 2.99185; TBPT[165] = 3.11922; TBPT[166] = 3.27796; TBPT[167] = 3.43668; TBPT[168] = 3.60454; TBPT[169] = 3.75594; TBPT[170] = 3.93388; TBPT[171] = 4.11733; TBPT[172] = 4.30656; TBPT[173] = 4.50187; TBPT[174] = 4.70357; TBPT[175] = 4.88909;
+TBPT[176] = 5.10433; TBPT[177] = 5.27182; TBPT[178] = 5.50134; TBPT[179] = 5.68185; TBPT[180] = 5.903; TBPT[181] = 6.13277; TBPT[182] = 6.33576; TBPT[183] = 6.54657; TBPT[184] = 6.80354; TBPT[185] = 7.07146; TBPT[186] = 7.27094; TBPT[187] = 7.51943; TBPT[188] = 7.75165; TBPT[189] = 7.97846; TBPT[190] = 8.25976; TBPT[191] = 8.50796;
+TBPT[192] = 8.76732; TBPT[193] = 9.03866; TBPT[194] = 9.32285; TBPT[195] = 9.56866; TBPT[196] = 9.79546; TBPT[197] = 10.12021; TBPT[198] = 10.40451; TBPT[199] = 10.67592; TBPT[200] = 10.9562; TBPT[201] = 11.31845; TBPT[202] = 11.60047; TBPT[203] = 11.89746; TBPT[204] = 12.2107; TBPT[205] = 12.54162; TBPT[206] = 12.81572; TBPT[207] = 13.14189;
+TBPT[208] = 13.44843; TBPT[209] = 13.77304; TBPT[210] = 14.02933; TBPT[211] = 14.43155; TBPT[212] = 14.72298; TBPT[213] = 15.17299; TBPT[214] = 15.44595; TBPT[215] = 15.84162; TBPT[216] = 16.15113; TBPT[217] = 16.59604; TBPT[218] = 16.82845; TBPT[219] = 17.20019; TBPT[220] = 17.59707; TBPT[221] = 18.02186; TBPT[222] = 18.33285; TBPT[223] = 18.71582;
+TBPT[224] = 19.07193; TBPT[225] = 19.50725; TBPT[226] = 19.97379; TBPT[227] = 20.29394; TBPT[228] = 20.63534; TBPT[229] = 21.00026; TBPT[230] = 21.3913; TBPT[231] = 21.81148; TBPT[232] = 22.49363; TBPT[233] = 22.75397; TBPT[234] = 23.35152; TBPT[235] = 23.73159; TBPT[236] = 24.06967; TBPT[237] = 24.50603; TBPT[238] = 24.97666; TBPT[239] = 25.16234;
+TBPT[240] = 25.69627; TBPT[241] = 26.35677; TBPT[242] = 26.61486; TBPT[243] = 27.37313; TBPT[244] = 27.69341; TBPT[245] = 28.57715; TBPT[246] = 28.50611; TBPT[247] = 29.01134; TBPT[248] = 29.56081; TBPT[249] = 30.16091; TBPT[250] = 30.23249; TBPT[251] = 30.91619; TBPT[252] = 31.67292; TBPT[253] = 31.91909; TBPT[254] = 32.80591;
+TBPT[256] = 0.07843; TBPT[257] = 0.14563; TBPT[258] = 0.2233; TBPT[259] = 0.30097; TBPT[260] = 0.45631; TBPT[261] = 0.60194; TBPT[262] = 0.74757; TBPT[263] = 0.90291; TBPT[264] = 1.12621; TBPT[265] = 1.34951; TBPT[266] = 1.57282; TBPT[267] = 1.78641; TBPT[268] = 2.08696; TBPT[269] = 2.3875; TBPT[270] = 2.67606; TBPT[271] = 2.98438;
+TBPT[272] = 3.35714; TBPT[273] = 3.72549; TBPT[274] = 4.1087; TBPT[275] = 4.47619; TBPT[276] = 4.92105; TBPT[277] = 5.37143; TBPT[278] = 5.8125; TBPT[279] = 6.26667; TBPT[280] = 6.77778; TBPT[281] = 7.32; TBPT[282] = 7.82609; TBPT[283] = 8.36364; TBPT[284] = 8.95; TBPT[285] = 9.57895; TBPT[286] = 10.16667; TBPT[287] = 10.70588;
+TBPT[288] = 11.4375; TBPT[289] = 12.06667; TBPT[290] = 12.71429; TBPT[291] = 13.46154; TBPT[292] = 14.16667; TBPT[293] = 14.91667; TBPT[294] = 15.63636; TBPT[295] = 16.5; TBPT[296] = 17.3; TBPT[297] = 18.11111; TBPT[298] = 18.88889; TBPT[299] = 19.625; TBPT[300] = 20.625; TBPT[301] = 21.5; TBPT[302] = 22.42857; TBPT[303] = 23.28571;
+TBPT[304] = 24.28571; TBPT[305] = 25.33333; TBPT[306] = 26.16667; TBPT[307] = 27.16667; TBPT[308] = 28.2; TBPT[309] = 29.4; TBPT[310] = 30.4; TBPT[311] = 31.4; TBPT[312] = 32.5; TBPT[313] = 33.75; TBPT[314] = 34.5; TBPT[315] = 35.75; TBPT[316] = 37; TBPT[317] = 38.25; TBPT[318] = 39.33333; TBPT[319] = 40.33333;
+TBPT[320] = 41.66667; TBPT[321] = 43.33333; TBPT[322] = 44.33333; TBPT[323] = 45.66667; TBPT[324] = 47; TBPT[325] = 48; TBPT[326] = 49.5; TBPT[327] = 50.5; TBPT[328] = 52; TBPT[329] = 53.5; TBPT[330] = 55; TBPT[331] = 56.5; TBPT[332] = 58; TBPT[333] = 59.5; TBPT[334] = 61; TBPT[335] = 62.5;
+TBPT[336] = 64; TBPT[337] = 66; TBPT[338] = 67; TBPT[339] = 68; TBPT[340] = 70; TBPT[341] = 72; TBPT[342] = 74; TBPT[343] = 75; TBPT[344] = 77; TBPT[345] = 79; TBPT[346] = 80; TBPT[347] = 82; TBPT[348] = 83; TBPT[349] = 86; TBPT[350] = 88; TBPT[351] = 89;
+TBPT[352] = 91; TBPT[353] = 92; TBPT[354] = 94; TBPT[355] = 97; TBPT[356] = 105; TBPT[357] = 107; TBPT[358] = 109; TBPT[359] = 111; TBPT[360] = 113; TBPT[361] = 115; TBPT[362] = 117; TBPT[363] = 119; TBPT[364] = 121; TBPT[365] = 123; TBPT[366] = 125; TBPT[367] = 127;
+TBPT[368] = 130; TBPT[369] = 132; TBPT[370] = 134; TBPT[371] = 136; TBPT[372] = 138; TBPT[373] = 141; TBPT[374] = 143; TBPT[375] = 145; TBPT[376] = 147; TBPT[377] = 150; TBPT[378] = 152; TBPT[379] = 154; TBPT[380] = 157; TBPT[381] = 159; TBPT[382] = 161;
+slot = -1; rev = 1; sent_rev = 0;
+key_n = 0; key_ord = 0; key_phys = 0; on_n = 0; dl_n = 0; rl_n = 0; cnt = 0; run = 0; free_b = 0; last_st = 0; pedal = 0;
+tb_t = -1; tb_src = -1; tb_r = 0; tb_cur = -1; tb_crow = -1; tb_ctab = 0; tb_aut = -1; tb_aus = -1; tb_aur = 0; tb_rs_t = -100000; tb_lastn = -1;
+tb_lv = 1; tb_lvs = 1; tb_ev = 1; tb_evs = 1; tb_tv = 1; tb_tofs = 0; tb_ltsp = 0; tb_slp = 1; tb_bn = 60;
+tch = 0; in_bend = 0; in_lev = 127; in_pan = 64; last_bend = 8192; last_lev = -1; last_pan = -1; clips = 0; was_play = 0; idle_t = 0; m1v = 0; m2v = 0;
+b_prev = 0; ko = 0;
+
+function clamp(x, a, b) ( min(b, max(a, x)); );
+function tbl_hash(k) local(t) ( t = sin(k * 12.9898 + 78.233) * 43758.5453; t - floor(t); );
+function tbl_reg(note) ( 2048 - 131072 / (440 * 2 ^ ((note - 69) / 12)); );
+function tbl_drum(note, reg) local(d) ( d = 2048 - tbl_reg(note); 12 * log(d / max(0.5, d - reg)) / log(2); );
+
+function emit(a, b, c) ( midisend(ko, a, b, c); );
+function nlog(n, v, ch) local(q) (
+  slot >= 0 && gmem[BS + 2100] >= 1 && gmem[BS + 2101] < 480 ? ( q = BS + 2102 + gmem[BS + 2101] * 4;
+    gmem[q] = cnt; gmem[q + 1] = n; gmem[q + 2] = v; gmem[q + 3] = ch; gmem[BS + 2101] += 1; );
+);
+function snd_on(n, v, ch) local(q) (
+  q = REF + ch * 128 + n;
+  q[0] > 0 ? emit(0x80 | ch, n, 0);
+  emit(0x90 | ch, n, clamp(floor(v * 127 + 0.5), 1, 127)); q[0] += 1; nlog(n, clamp(floor(v * 127 + 0.5), 1, 127), ch);
+);
+function snd_off(n, ch) local(q) (
+  q = REF + ch * 128 + n;
+  q[0] > 0 ? ( q[0] -= 1; q[0] == 0 ? emit(0x80 | ch, n, 0); nlog(n, 0, ch); );
+);
+
+function offsets() (
+  tb_io = floor(slider8 + 0.5) ? 0 : tb_ltsp + tb_cofs;
+  tb_bo = tb_pofs + tb_vofs + tb_lofs + tb_tofs + (floor(slider8 + 0.5) ? tb_ltsp + tb_cofs : 0)
+        + (tb_preg + tb_vreg != 0 ? tbl_drum(tb_bn + tb_ltsp, tb_preg + tb_vreg) : 0);
+);
+function lev_cc() ( slider10 < 0.5; );
+function lev_now() ( (tb_ck ? tb_lvs : tb_tv) * tb_evs; );
+function ctl() local(v, x) (
+  x = tb_bo / max(1, slider9);
+  abs(x) > 1.0001 ? ( !clip_on ? clips += 1; clip_on = 1; ) : clip_on = 0;
+  v = clamp(floor(8192 + (x + in_bend) * 8192 + 0.5), 0, 16383);
+  v != last_bend ? ( emit(0xE0 | tch, v & 127, v >> 7); last_bend = v; );
+  lev_cc() ? ( v = clamp(floor(in_lev * lev_now() + 0.5), 0, 127);
+    v != last_lev && (last_lev >= 0 || v != 127) ? ( emit(0xB0 | tch, floor(slider11 + 0.5), v); last_lev = v; ); );
+);
+function pan_out(p) ( p != last_pan && (last_pan >= 0 || p != 64) ? ( emit(0xB0 | tch, 10, p); last_pan = p; ); );
+
+function recentre() (
+  tb_pofs = tb_vofs = tb_lofs = tb_tofs = tb_cofs = tb_ltsp = tb_preg = tb_vreg = tb_ps = tb_von = tb_cn = tb_ed = 0; tb_slp = 1;
+  tb_lv = tb_lvs = tb_ev = tb_evs = tb_tv = 1; offsets(); ctl(); pan_out(in_pan);
+);
+
+function retarget() local(i, e, n, q) (
+  i = 0; loop(on_n, e = ONS + i * 7; n = e[0] + tb_io; n < 0 || n > 127 ? n = -1;
+    tb_ck && !lev_cc() && tb_lv <= 0 ? n = -1;
+    floor(slider8 + 0.5) && e[1] >= 0 && n >= 0 ? n = e[1];
+    n != e[1] ? ( q = e[1]; e[1] = n; n >= 0 ? snd_on(n, e[2] * (tb_ck && !lev_cc() ? tb_lv : 1), e[4]); q >= 0 ? snd_off(q, e[4]); );
+    i += 1);
+);
+function on_del(i) local(e, j) (
+  e = ONS + i * 7; e[1] >= 0 ? snd_off(e[1], e[4]);
+  on_n -= 1; j = i; loop(on_n - i, memcpy(ONS + j * 7, ONS + j * 7 + 7, 7); j += 1);
+);
+function all_off() local(i) ( while (on_n > 0) ( on_del(on_n - 1); ); dl_n = 0; rl_n = 0; );
+
+function tbl_fxreset() ( tb_tkc = 0; tb_ps = 0; tb_pofs = 0; tb_preg = 0; tb_von = 0; tb_vofs = 0; tb_vreg = 0; tb_slp = 1; tb_lofs = 0; tb_rt = 0;
+  tb_cn = 0; tb_cofs = 0; tb_ctk = 0; tb_ev = 1; tb_ed = 0; );
+function tbl_rnd() ( tb_zc += 1; tbl_hash(tb_zc * 7 + 977); );
+function tbl_zval(c, v, z) local(a, b) (
+  a = floor(z / 16); b = z % 16;
+  c == 67 ? ( ((floor(v / 1048576) + floor(tbl_rnd() * (a + 1))) % 16) * 1048576 + ((floor(v / 65536) % 16 + floor(tbl_rnd() * (b + 1))) % 16) * 65536 + v % 65536 )
+  : ((floor(v / 16) + floor(tbl_rnd() * (a + 1))) % 16) * 16 + (v % 16 + floor(tbl_rnd() * (b + 1))) % 16;
+);
+function tbl_resolve(src) local(k, c, x) (
+  TBRW[0] = src[0]; TBRW[1] = src[1];
+  k = 0; loop(2, c = src[2 + k * 2]; x = floor(src[3 + k * 2] + 0.5);
+    c == 90 ? ( TBRW[10 + k * 2] ? ( x = tbl_zval(TBRW[10 + k * 2], TBRW[11 + k * 2], x); c = TBRW[10 + k * 2]; ) : ( c = 0; x = 0; ); )
+    : c && c != 72 && c != 66 && c != 65 ? ( TBRW[10 + k * 2] = c; TBRW[11 + k * 2] = x; );
+    TBRW[2 + k * 2] = c; TBRW[3 + k * 2] = x; k += 1);
+  TBRW;
+);
+function tbl_vdepth(y) ( y < 4 ? (y + 1) * 0.125 : y < 6 ? (y - 1) * 0.25 : y < 12 ? (y - 3) * 0.5 : y - 7; );
+function tbl_vper(s) ( s == 0 ? 96 : s == 1 ? 72 : s == 2 ? 64 : s == 3 ? 48 : s == 4 ? 36 : s == 5 ? 32 : s == 6 ? 24 : s == 7 ? 18
+                       : s == 8 ? 16 : s == 9 ? 12 : s == 10 ? 9 : s == 11 ? 8 : s == 12 ? 6 : s == 13 ? 4.5 : s == 14 ? 4 : 3; );
+function tbl_tri(ph) ( ph -= floor(ph); ph < 0.25 ? -4 * ph : ph < 0.75 ? 4 * ph - 2 : 4 - 4 * ph; );
+function tbl_rowfx(e) local(k, c, x, a, y) (
+  k = 0; loop(2, c = e[2 + k * 2]; x = floor(e[3 + k * 2] + 0.5);
+    c == 67 ? ( tb_cv = x; tb_cn = 0; y = 0; loop(6, floor(x / 16 ^ (5 - y)) % 16 ? tb_cn = y + 2; y += 1); !tb_cn ? tb_cofs = 0; );
+    c == 69 ? ( tb_ev = clamp(floor(x / 16), 0, 15) / 15; y = x % 16; tb_ed = y == 0 || y == 8 ? 0 : y < 8 ? -1 : 1; tb_ep = max(1, (y % 8) / 64 * srate); tb_ec = 0; );
+    c == 80 ? ( a = x >= 128 ? x - 256 : x;
+      x == 0 ? ( tb_ps = 0; tb_pofs = 0; tb_preg = 0; ) : tb_pm == 2 ? tb_pofs += a / 32 : tb_ps = a; );
+    c == 86 ? ( x == 0 ? ( tb_von = 0; tb_vofs = 0; tb_vreg = 0; ) : ( !tb_von ? tb_vph = 0; tb_von = 1; tb_vs = floor(x / 16); tb_vd = tbl_vdepth(x % 16); ); );
+    c == 82 ? ( tb_rt = x % 16; tb_rdv = floor(x / 16); tb_rdv >= 8 ? tb_rdv -= 16; tb_rc = 0; tb_rset = 1; );
+    c == 76 ? ( tb_lx = x; tb_lset = 1; );
+    c == 77 ? ( k == 0 ? m1v = clamp(x, 0, 255) / 255 : m2v = clamp(x, 0, 255) / 255; );
+    k += 1);
+);
+function tbl_reset() ( tb_src = clamp(floor(slider2 + 0.5), 0, 31); tb_t = tb_src; tb_r = 0; tb_cur = -1; memset(TBH, 0, 16); tbl_fxreset(); tb_rs_t = -100000; tb_ltsp = 0; tb_lv = 1;
+  memset(TBRW, 0, 16); tb_zc = 0; tb_crow = -1; tb_lastn = -1; tb_tofs = 0; tb_tv = 1; );
+function tbl_step() local(e, k, c, x, nx, stop, j, h) (
+  tb_t >= 0 && tb_t < 32 ? (
+    tb_ck ? ( j = 0; h = 1; while (j < 16 && h) (
+      e = TBL + tb_t * 96 + tb_r * 6; h = 0;
+      k = 0; loop(2, c = e[2 + k * 2]; x = floor(e[3 + k * 2] + 0.5);
+        c == 72 && !h ? ( h = 1; floor(x / 16) == 0 ? nx = x % 16 : TBH[tb_r] < floor(x / 16) ? ( TBH[tb_r] += 1; nx = x % 16; ) : ( TBH[tb_r] = 0; nx = (tb_r + 1) % 16; ); );
+        c == 66 && !h && tbl_rnd() < floor(x / 16) / 16 ? ( h = 1; nx = x % 16; );
+        k += 1);
+      h ? tb_r = nx; j += 1; ); );
+    tb_crow = tb_r; tb_ctab = tb_t; tb_cur = tbl_resolve(TBL + tb_t * 96 + tb_r * 6); e = tb_cur; nx = (tb_r + 1) % 16; stop = 0;
+    tb_pm = floor(TBP[tb_t] + 0.5); tb_crate = clamp(floor(TBCR[tb_t] + 0.5), 0, 15); tb_rt = 0; tb_lset = 0; tb_rset = 0;
+    tb_r == 0 ? tbl_fxreset();
+    tbl_rowfx(e);
+    k = 0; loop(2, c = e[2 + k * 2]; x = floor(e[3 + k * 2] + 0.5);
+      c == 72 ? ( floor(x / 16) == 0 ? nx = x % 16 : TBH[tb_r] < floor(x / 16) ? ( TBH[tb_r] += 1; nx = x % 16; ) : TBH[tb_r] = 0; );
+      c == 66 && !tb_ck ? ( tbl_rnd() < floor(x / 16) / 16 ? nx = x % 16; );
+      c == 65 ? ( x >= 32 ? stop = 1 : ( tb_t = x; nx = 0; memset(TBH, 0, 16); tbl_fxreset(); ); );
+      k += 1);
+    tb_r = nx; stop ? ( tb_t = -1; tbl_fxreset(); );
+  ) : tb_cur = -1;
+);
+function tbl_tickn() local(m) ( m = slider12 >= 0.5 ? slider14 : max(1, tempo) * slider13; max(1, srate / (0.4 * clamp(m, 1, 4000))); );
+function tbl_grv(t, i) local(g, n) ( g = TBG + t * 17; n = clamp(floor(g[0] + 0.5), 0, 16); n < 1 ? 1 : max(1, floor(g[1 + i % n] + 0.5)); );
+function tbl_restart() (
+  tb_t = tb_src; tb_r = 0; memset(TBH, 0, 16); memset(TBRW, 0, 16); tbl_fxreset(); tb_gi = 0; tb_ct = 0; tb_ltsp = 0; tb_lv = 1; tb_lvs = 1;
+  tbl_step(); tb_t0 = tb_cur >= 0 ? floor(tb_cur[1] + 0.5) : 0;
+);
+function tbl_auto() (
+  tb_aut < 0 || tb_aus != tb_src ? ( tb_aus = tb_src; tb_aut = tb_src; tb_aur = 0; );
+  tb_t = tb_aut; tb_r = tb_aur; memset(TBH, 0, 16); tbl_fxreset(); tb_gi = 0; tb_ct = 0; tb_ltsp = 0; tb_lv = 1; tb_lvs = 1;
+  tbl_step(); tb_t0 = tb_cur >= 0 ? floor(tb_cur[1] + 0.5) : 0;
+  tb_t >= 0 ? ( tb_aut = tb_t; tb_aur = tb_r; ) : tb_aut = -1;
+);
+
+function put_on(base, vel, len, ch, key, lvl, pan) local(e, n) (
+  on_n < 64 ? (
+    tch = ch; offsets(); ctl(); pan_out(pan >= 0 ? pan : in_pan);
+    n = base + tb_io; n < 0 || n > 127 ? n = -1; tb_ck && !lev_cc() && tb_lv <= 0 ? n = -1;
+    e = ONS + on_n * 7; on_n += 1;
+    e[0] = base; e[1] = n; e[2] = vel; e[3] = cnt + max(1, floor(len)); e[4] = ch; e[5] = key; e[6] = lvl;
+    n >= 0 ? snd_on(n, vel, ch);
+  );
+);
+
+function key_note(key, vel, ch, len, first) local(e, note, vol, pan, dly, k, c, x, tick, kz, tie, q) (
+  e = tb_ck ? ROW0 : tb_cur; note = key; vol = 1; pan = -1; dly = 0; kz = 0;
+  tb_cur >= 0 ? (
+    note += floor(e[1] + 0.5); e[0] >= 1 ? vol = (min(16, floor(e[0] + 0.5)) - 1) / 15;
+    tick = tb_ck ? tbl_tickn() : steplen / 6;
+    k = 0; loop(2, c = e[2 + k * 2]; x = floor(e[3 + k * 2] + 0.5);
+      c == 68 ? dly += x * tick : c == 75 ? ( x == 0 ? ( vol = 0; kz = 1; ) : len = min(len, x * tick); )
+      : c == 79 ? pan = clamp(floor(x / 2), 0, 127);
+      k += 1);
+    first ? tb_bn = note;
+    first && tb_lset ? ( tb_lset = 0; tb_lx > 0 && tb_lastn >= 0 && tb_lastn != note ? (
+      tb_slp = 0; tb_sld = tb_pm == 1 ? 1 / tb_lx : 1 / max(1, tb_lx / 360 * srate);
+      tb_slf = tb_lastn - note; tb_slxf = tbl_reg(tb_lastn); tb_slxt = tbl_reg(note); tb_lofs = tb_slf; ); );
+    tb_ck ? ( first ? tb_lv = tb_lvs = vol; vol = kz ? 0 : 1; );
+    tb_rset && rl_n < 32 ? ( first ? tb_rvol = vol * 15; q = RLS + rl_n * 4; rl_n += 1; q[0] = note; q[1] = vel; q[2] = ch; q[3] = key; );
+    first ? tb_lastn = note;
+  );
+  tie = !tb_ck && slider7 >= 0.5 && !(tb_cur >= 0 && tb_rset);
+  tie && len >= steplen - 0.5 ? len += 16;
+  tie && dly < 1 && vol <= 0 && first ? all_off();
+  vol > 0 ? (
+    dly >= 1 ? (
+      dl_n < 64 ? ( q = DLS + dl_n * 8; dl_n += 1; q[0] = cnt + floor(dly); q[1] = note; q[2] = vel; q[3] = max(1, floor(len)); q[4] = ch; q[5] = key; q[6] = vol; q[7] = pan; );
+    ) : tie && on_n == 1 && key_n == 1 && ONS[5] == key ? (
+
+      ONS[0] = note; ONS[3] = cnt + max(1, floor(len)); lev_cc() ? tb_tv = vol : ONS[2] = vel * vol;
+      floor(slider8 + 0.5) && ONS[1] >= 0 ? tb_tofs = note - ONS[1];
+      pan >= 0 ? pan_out(pan);
+    ) : (
+      first ? ( tb_tofs = 0; tb_tv = tie && lev_cc() ? vol : 1; );
+      put_on(note, vel * (tie && lev_cc() ? 1 : vol), len, ch, key, vol, pan);
+    );
+  );
+);
+
+function tbl_retrig(tick) local(i, q, g, len) (
+  i = 0; loop(rl_n, q = RLS + i * 4;
+    g = -1; tb_ck ? ( j_ = 0; loop(on_n, ONS[j_ * 7 + 5] == q[3] ? g = ONS[j_ * 7 + 3]; j_ += 1); );
+    len = tb_ck ? g - cnt : tb_rt * tick;
+    j_ = 0; while (j_ < on_n) ( ONS[j_ * 7 + 5] == q[3] && ONS[j_ * 7] == q[0] ? on_del(j_) : j_ += 1; );
+    !tb_ck || g >= 0 ? put_on(q[0], q[1] * tb_rvol / 15, len, q[2], q[3], 1, -1);
+    i += 1);
+);
+
+function tbl_live() local(e, k, c, x, nt, n0, i, q) (
+  tb_cur >= 0 && tb_t >= 0 ? (
+    e = tb_cur; n0 = tb_bn + tb_ltsp;
+    tb_ltsp = floor(e[1] + 0.5) - tb_t0; nt = tb_bn + tb_ltsp;
+    e[0] >= 1 ? tb_lv = (min(16, floor(e[0] + 0.5)) - 1) / 15;
+    k = 0; loop(2, c = e[2 + k * 2]; x = floor(e[3 + k * 2] + 0.5);
+      c == 75 ? ( x == 0 ? all_off() : ( i = 0; loop(on_n, ONS[i * 7 + 3] = min(ONS[i * 7 + 3], cnt + max(1, floor(x * tbl_tickn()))); i += 1); ); );
+      k += 1);
+    tb_lset ? ( tb_lset = 0; tb_lx > 0 && nt != n0 ? (
+      tb_slp = 0; tb_sld = tb_pm == 1 ? 1 / tb_lx : 1 / max(1, tb_lx / 360 * srate);
+      tb_slf = n0 - nt; tb_slxf = tbl_reg(n0); tb_slxt = tbl_reg(nt); tb_lofs = tb_slf; ); );
+    tb_lastn = nt;
+    rl_n = 0;
+    tb_rset && on_n > 0 ? ( i = 0; loop(min(32, on_n), q = RLS + i * 4; q[0] = ONS[i * 7]; q[1] = ONS[i * 7 + 2]; q[2] = ONS[i * 7 + 4]; q[3] = ONS[i * 7 + 5]; i += 1); rl_n = i;
+      tb_rvol = 15; tbl_retrig(tbl_tickn()); tb_rc = -1; );
+  );
+);
+
+function tbl_fx() local(tick, tk, w, a, x) (
+  tick = tb_ck ? tbl_tickn() : steplen / 6; tk = 0;
+  tb_tkc += 1; tb_tkc >= tick ? ( tb_tkc -= tick; tk = 1; );
+  tb_ps != 0 ? ( a = min(127, abs(tb_ps)); w = tb_ps > 0 ? 1 : -1;
+    tb_pm == 0 ? tb_pofs += w * TBPT[a - 1] * 360 / srate : tb_pm == 1 ? ( tk ? tb_pofs += w * TBPT[128 + a - 1]; ) : tb_pm == 3 ? tb_preg += w * TBPT[256 + a - 1] * 360 / srate; );
+  tb_von ? (
+    tb_pm == 1 ? ( tk ? tb_vph += 1 / tbl_vper(tb_vs); ) : tb_vph += (tb_vs + 1) * 5.625 / srate;
+    tb_vph >= 1 ? tb_vph -= 1;
+    w = tbl_tri(tb_vph); tb_pm == 3 ? ( tb_vreg = 19.2 * tb_vd * w; tb_vofs = 0; ) : ( tb_vofs = tb_vd * w; tb_vreg = 0; );
+  );
+  tb_slp < 1 ? (
+    tb_pm == 1 ? ( tk ? tb_slp += tb_sld; ) : tb_slp += tb_sld; tb_slp > 1 ? tb_slp = 1;
+    tb_pm == 3 ? ( x = tb_slxf + (tb_slxt - tb_slxf) * tb_slp; tb_lofs = 12 * log((2048 - tb_slxt) / max(0.5, 2048 - x)) / log(2); )
+    : tb_lofs = tb_slf * (1 - tb_slp);
+  );
+  tb_rt > 0 && tk ? ( tb_rc += 1; tb_rc >= tb_rt ? ( tb_rc = 0; tb_rvol = clamp(tb_rvol + tb_rdv, 0, 15);
+    tb_rvol <= 0 ? tb_rt = 0 : tbl_retrig(tick); ); );
+  tk ? tb_ctk += 1;
+  tb_cn ? ( x = floor(tb_ctk / (tb_crate + 1)) % tb_cn; tb_cofs = x == 0 ? 0 : floor(tb_cv / 16 ^ (6 - x)) % 16; ) : tb_cofs = 0;
+  tb_ed ? ( tb_ec += 1; tb_ec >= tb_ep ? ( tb_ec -= tb_ep; tb_ev = clamp(tb_ev + tb_ed / 15, 0, 1); tb_ev <= 0 || tb_ev >= 1 ? tb_ed = 0; ); );
+);
+
+function latched() ( slider16 >= 0.5 || pedal; );
+function key_del(note) local(i, j, e) (
+  i = 0; while (i < key_n) ( KEYS[i * 4] == note ? ( j = i; key_n -= 1; loop(key_n - i, memcpy(KEYS + j * 4, KEYS + j * 4 + 4, 4); j += 1); ) : i += 1; );
+
+  TBC[tb_src] >= 0.5 ? (
+    i = 0; while (i < on_n) ( ONS[i * 7 + 5] == note ? on_del(i) : i += 1; );
+    i = 0; j = 0; loop(dl_n, DLS[i * 8 + 5] != note ? ( memcpy(DLS + j * 8, DLS + i * 8, 8); j += 1; ); i += 1); dl_n = j;
+    i = 0; j = 0; loop(rl_n, RLS[i * 4 + 3] != note ? ( memcpy(RLS + j * 4, RLS + i * 4, 4); j += 1; ); i += 1); rl_n = j;
+  );
+);
+function keys_clear() ( all_off(); key_n = 0; key_phys = 0; memset(KDN, 0, 128); run = 0; tbl_reset(); );
+
+function group_start() ( tb_rs_t = cnt; rl_n = 0; tb_au ? tbl_auto() : tbl_restart(); tb_cur >= 0 ? memcpy(ROW0, tb_cur, 6); tb_evs = tb_ev; );
+function key_on(note, vel, ch) local(q, f, i) (
+  key_phys == 0 && latched() && key_n > 0 ? ( all_off(); key_n = 0; run = 0; );
+  !KDN[note] ? key_phys += 1; KDN[note] = 1;
+  f = -1; i = 0; loop(key_n, KEYS[i * 4] == note ? f = i; i += 1);
+  f < 0 && key_n < 32 ? ( f = key_n; key_n += 1; );
+  f >= 0 ? (
+    q = KEYS + f * 4; q[0] = note; q[1] = vel; q[2] = ch; q[3] = key_ord; key_ord += 1;
+    key_n == 1 || slider15 >= 0.5 ? restart_ask = 1;
+    tb_src != clamp(floor(slider2 + 0.5), 0, 31) ? tbl_reset();
+    tb_ck = TBC[tb_src] >= 0.5; tb_au = TBC[tb_src] >= 1.5; key_n == 1 ? ck_was = tb_ck;
+    tb_ck ? (
+      f = cnt - tb_rs_t > 0.02 * srate;
+      f ? group_start();
+      key_note(note, vel, ch, 1000000000000, f);
+    );
+  );
+);
+function key_off(note) ( KDN[note] ? key_phys = max(0, key_phys - 1); KDN[note] = 0; !latched() ? key_del(note); );
+function pedal_set(d) local(i) ( pedal = d; !latched() ? ( i = key_n - 1; loop(key_n, !KDN[KEYS[i * 4]] ? key_del(KEYS[i * 4]); i -= 1); ); );
+
+
+function table_swap() local(i, q) (
+  all_off(); tbl_reset(); run = 0; tb_ck = TBC[tb_src] >= 0.5; tb_au = TBC[tb_src] >= 1.5; ck_was = tb_ck;
+  tb_ck && key_n > 0 ? ( group_start(); i = 0; loop(key_n, q = KEYS + i * 4; key_note(q[0], q[1], q[2], 1000000000000, i == 0); i += 1); );
+);
+function due(st, last, bpos) ( st != last && !(st == last - 1 && last * stepbeats - bpos <= tol * stepbeats); );
+function on_msg(a, b, c) local(st, ch) (
+  st = a & 0xF0; ch = a & 15;
+  st == 0x90 && c > 0 ? key_on(b, c / 127, ch)
+  : st == 0x80 || st == 0x90 ? key_off(b)
+  : st == 0xE0 ? in_bend = (b + c * 128 - 8192) / 8192
+  : st == 0xB0 && b == 64 ? ( pedal_set(c >= 64); )
+  : st == 0xB0 && b == 10 ? ( in_pan = c; last_pan = c; emit(a, b, c); )
+  : st == 0xB0 && b == floor(slider11 + 0.5) && lev_cc() ? ( in_lev = c; last_lev < 0 ? last_lev = -2; )
+  : st == 0xB0 && (b == 123 || b == 120) ? ( keys_clear(); emit(a, b, c); )
+  : emit(a, b, c);
+);
+
+function tick1(bpos) local(i, j, q, st, x) (
+  cnt += 1;
+  dl_n > 0 ? ( i = 0; j = 0; x = dl_n;
+    loop(x, q = DLS + i * 8; q[0] <= cnt ? ( tb_tofs = 0; put_on(q[1], q[2] * q[6], q[3], q[4], q[5], q[6], q[7]); ) : ( memcpy(DLS + j * 8, q, 8); j += 1; ); i += 1); dl_n = j; );
+  i = 0; while (i < on_n) ( ONS[i * 7 + 3] <= cnt ? on_del(i) : i += 1; );
+  stepbeats = 4 / 2 ^ clamp(floor(slider4 + 0.5), 0, 6) * (slider5 >= 1.5 ? 1.5 : slider5 >= 0.5 ? 2 / 3 : 1);
+  steplen = stepbeats * 60 / max(1, tempo) * srate; tol = clamp(0.005 * srate / max(1, steplen), 0.000001, 0.25);
+  key_n > 0 ? (
+    tb_au = TBC[tb_src] >= 1.5; clamp(floor(slider2 + 0.5), 0, 31) != tb_src || (TBC[tb_src] >= 0.5) != ck_was ? table_swap();
+    tb_ck = TBC[tb_src] >= 0.5; tb_au = TBC[tb_src] >= 1.5;
+    restart_ask ? ( restart_ask = 0; !tb_ck && run && slider15 >= 0.5 ? ( tbl_reset(); run = 0; ); );
+    tb_lvs += (tb_lv - tb_lvs) * lsm; tb_evs += (tb_ev - tb_evs) * lsm;
+    tb_ck ? (
+      run = 1;
+      !tb_au && tb_t >= 0 && tb_rs_t >= 0 ? ( tb_ct += 1; x = tbl_grv(tb_src, tb_gi) * tbl_tickn();
+        tb_ct >= x ? ( tb_ct -= x; tb_gi += 1; tbl_step(); tb_tkc = x / tbl_grv(tb_src, tb_gi - 1) - 1; tbl_live(); ); );
+      tb_t >= 0 ? tbl_fx();
+    ) : (
+      st = floor(bpos / stepbeats + 0.000001); x = 0;
+      !run ? ( run = 1; last_st = floor(bpos / stepbeats + tol); x = 1; ) : due(st, last_st, bpos) ? ( last_st = st; x = 1; );
+      x ? ( rl_n = 0; tbl_step(); );
+      tb_t >= 0 ? tbl_fx();
+      x ? ( i = 0; loop(key_n, q = KEYS + i * 4; key_note(q[0], q[1], q[2], max(1, steplen * clamp(slider6, 1, 100) / 100), i == 0); i += 1); );
+    );
+    offsets(); retarget();
+  ) : ( free_b = 0; run ? ( run = 0; all_off(); tbl_reset(); ); );
+);
+tbl_reset();
+
+@serialize
+file_mem(0, TBL, STN);
+file_avail(0) >= 0 ? rev += 1;
+
+@block
+q_n = 0;
+while (midirecv(q_o, q_a, q_b, q_c)) ( q_n < 1024 ? ( q_p = QEV + q_n * 4; q_p[0] = q_o; q_p[1] = q_a; q_p[2] = q_b; q_p[3] = q_c; q_n += 1; ); );
+playing = (play_state & 1) != 0; bps = max(1, tempo) / 60 / srate; lsm = min(1, 2000 / srate);
+on_now = slider3 >= 0.5;
+ko = 0;
+was_play && !playing ? ( keys_clear(); recentre(); tb_aut = -1; );
+!was_play && playing ? ( all_off(); run = 0; tbl_reset(); tb_aut = -1; );
+was_play = playing;
+!on_now && on_was ? ( keys_clear(); recentre(); );
+on_was = on_now;
+slider16 < 0.5 && latch_was ? pedal_set(pedal); latch_was = slider16 >= 0.5;
+!on_now ? (
+  q_i = 0; loop(q_n, q_p = QEV + q_i * 4; midisend(q_p[0], q_p[1], q_p[2], q_p[3]); q_i += 1);
+) : key_n == 0 && on_n == 0 && dl_n == 0 && q_n == 0 ? (
+  cnt += samplesblock; idle_t += samplesblock;
+  idle_t > 2 * srate && idle_t - samplesblock <= 2 * srate ? recentre();
+) : (
+  idle_t = 0; q_i = 0; k_ = 0;
+  loop(samplesblock,
+    ko = k_;
+    while (q_i < q_n && QEV[q_i * 4] <= k_) ( q_p = QEV + q_i * 4; on_msg(q_p[1], q_p[2], q_p[3]); q_i += 1; );
+    tick1(playing ? beat_position + k_ * bps : free_b); free_b += bps;
+    (cnt & 31) == 0 ? ctl();
+    k_ += 1;
+  );
+  while (q_i < q_n) ( q_p = QEV + q_i * 4; on_msg(q_p[1], q_p[2], q_p[3]); q_i += 1; );
+);
+slider17 != m1v ? slider17 = m1v;
+slider18 != m2v ? slider18 = m2v;
+slot >= 0 ? (
+  gmem[BS + 10] = key_n > 0 && tb_cur >= 0 && tb_t >= 0 ? tb_crow : -1; gmem[BS + 11] = tb_ctab; gmem[BS + 12] = clips;
+  gmem[BS + 13] = tb_bo; gmem[BS + 14] = lev_now(); gmem[BS + 15] = on_n;
+);
+
+@gfx 240 40
+
+now = time_precise();
+slot >= 0 ? ( gmem[32000000 + slot * 8192 + 9] != me ? slot = -1; );
+slot < 0 ? (
+  si = 0; while (si < 128 && slot < 0) ( sb = 32000000 + si * 8192; now - gmem[sb] > 2 || gmem[sb] > now + 1 ? slot = si; si += 1; );
+  slot >= 0 ? ( BS = 32000000 + slot * 8192; me = now * 1000 + slot; gmem[BS + 9] = me; gmem[BS + 7] = gmem[BS + 6]; gmem[BS + 2100] = 0; sent_rev = 0; );
+);
+slot >= 0 ? (
+  gmem[BS + 1] = get_host_placement(g_pos, g_fl); gmem[BS + 2] = g_pos; gmem[BS + 3] = g_fl; gmem[BS + 4] = slider1;
+  gmem[BS + 6] != gmem[BS + 7] ? (
+    si = 0; loop(clamp(gmem[BS + 8], 0, 1000), sb = gmem[BS + 16 + si * 2]; sb >= 0 && sb < STN ? TBL[sb] = gmem[BS + 17 + si * 2]; si += 1; );
+    rev += 1; gmem[BS + 7] = gmem[BS + 6];
+  );
+  sent_rev != rev ? ( si = 0; loop(STN, gmem[BS + 4096 + si] = TBL[si]; si += 1; ); sent_rev = rev; gmem[BS + 5] = rev; );
+  gmem[BS] = now;
+);
+gfx_set(0.8); gfx_x = 8; gfx_y = 12; gfx_drawstr("Tobo Tracker: the tables are in the rack's panel");

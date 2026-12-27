@@ -1,0 +1,35 @@
+desc:Tobo FX Rack bits (the bits in use after the FX before it; passes the sound through untouched)
+// Tobo FX Rack - Copyright (C) 2026 Tobokegao - AGPL-3.0 (see LICENSE and THIRD_PARTY_NOTICES.md)
+
+
+
+in_pin:left
+in_pin:right
+out_pin:left
+out_pin:right
+
+slider1:0<0,33,1>-Bits in use
+slider2:0<0,1000000,1>-Blocks
+
+@init
+ext_noinit = 1;
+
+ext_nodenorm = 1;
+tbb_hold = 0; tbb_cur = 0; tbb_n = 0;
+tbb_len = floor(0.3 * srate);
+
+
+function tbb_bits(x) local(v, b) (
+  abs(x) > 0 ? (
+    v = abs(x); b = 1;
+    loop(32, (v - floor(v)) > 0 ? (v *= 2; b += 1;));
+    b
+  ) : 0;
+);
+
+@block
+slider2 = (slider2 + 1) % 1000000;
+
+@sample
+tbb_cur = max(tbb_cur, max(tbb_bits(spl0), tbb_bits(spl1)));
+(tbb_n += 1) >= tbb_len ? (slider1 = tbb_cur; tbb_cur = 0; tbb_n = 0;);

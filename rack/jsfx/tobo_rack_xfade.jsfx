@@ -1,0 +1,30 @@
+desc:Tobo FX Rack crossfade gain (one branch of a parallel group; the rack puts it last inside the branch's container)
+// Tobo FX Rack - Copyright (C) 2026 Tobokegao - AGPL-3.0 (see LICENSE and THIRD_PARTY_NOTICES.md)
+
+
+
+
+
+slider1:0<0,1,0.0001>-Select
+slider2:0<0,1,0.0001>-Lo
+slider3:1<0,1,0.0001>-Hi
+slider4:0<0,1,0.0001>-Fade in
+slider5:0<0,1,0.0001>-Fade out
+slider6:0<0,1,1{Equal power,Linear}>-Curve
+slider7:1<0,1000000,1>-Version
+@init
+ext_noinit = 1;
+txf_on = 0;
+txf_a = exp(-1 / (0.005 * srate));
+@block
+txf_x = slider1; txf_lo = slider2; txf_hi = slider3; txf_fi = slider4; txf_fo = slider5;
+txf_t = txf_x < txf_lo || txf_x > txf_hi || (txf_fo <= 0 && txf_hi < 1 && txf_x >= txf_hi) ? 0 :
+  txf_fi > 0 && txf_x < txf_lo + txf_fi ? (txf_x - txf_lo) / txf_fi :
+  txf_fo > 0 && txf_x > txf_hi - txf_fo ? (txf_hi - txf_x) / txf_fo : 1;
+txf_t = max(0, min(1, txf_t));
+txf_tg = slider6 >= 0.5 ? txf_t : sin(txf_t * $pi / 2);
+txf_on == 0 ? (txf_g = txf_tg; txf_on = 1);
+@sample
+txf_g = txf_tg + (txf_g - txf_tg) * txf_a;
+txf_c = 0;
+loop(num_ch, spl(txf_c) *= txf_g; txf_c += 1);

@@ -1,0 +1,1076 @@
+desc:Tobo FX Rack modulators (8 macros, 4 modulators; the rack draws its screen)
+// Tobo FX Rack - Copyright (C) 2026 Tobokegao - AGPL-3.0 (see LICENSE and THIRD_PARTY_NOTICES.md)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+slider1:0<0,1,0.001>-Macro 1
+slider2:0<0,1,0.001>-Macro 2
+slider3:0<0,1,0.001>-Macro 3
+slider4:0<0,1,0.001>-Macro 4
+slider5:0<0,1,0.001>-Macro 5
+slider6:0<0,1,0.001>-Macro 6
+slider7:0<0,1,0.001>-Macro 7
+slider8:0<0,1,0.001>-Macro 8
+slider9:0<0,1,0.0001>-Mod 1 out
+slider10:0<0,1,0.0001>-Mod 2 out
+slider11:0<0,1,0.0001>-Mod 3 out
+slider12:0<0,1,0.0001>-Mod 4 out
+slider13:0<0,1,0.0001>-Mod 1 phase
+slider14:0<0,1,0.0001>-Mod 2 phase
+slider15:0<0,1,0.0001>-Mod 3 phase
+slider16:0<0,1,0.0001>-Mod 4 phase
+slider17:0<0,1000013,1>-Blocks
+slider18:0<0,8,1{Off,LFO,Follower,Step,ADSR,Random,MIDI,Shape,Math}>-Mod 1 Type
+slider19:0<0,4,1{Sine,Triangle,Saw,Square,Random}>-Mod 1 Shape
+slider20:1<0,1,1{Free,Beat}>-Mod 1 Sync
+slider21:1<0.01,20,0.001>-Mod 1 Rate Hz
+slider22:1<0.0625,16,0.0001>-Mod 1 Rate beats
+slider23:0<0,1,0.01>-Mod 1 Phase
+slider24:0<0,1,0.01>-Mod 1 Smooth
+slider25:10<0.1,5000,0.1>-Mod 1 Attack ms
+slider26:200<1,5000,1>-Mod 1 Release ms
+slider27:0<-24,24,0.1>-Mod 1 Gain dB
+slider28:0<0,1,1{1/2,3/4 sidechain}>-Mod 1 Follower input
+slider29:16<1,64,1>-Mod 1 Steps
+slider30:300<1,5000,1>-Mod 1 Decay ms
+slider31:0.7<0,1,0.001>-Mod 1 Sustain
+slider32:0<0,3,1{MIDI note,Onset,Beats,Macro}>-Mod 1 Trigger
+slider33:-24<-60,0,0.1>-Mod 1 Threshold dB
+slider34:0.5<0,1,0.001>-Mod 1 step 1
+slider35:0.5<0,1,0.001>-Mod 1 step 2
+slider36:0.5<0,1,0.001>-Mod 1 step 3
+slider37:0.5<0,1,0.001>-Mod 1 step 4
+slider38:0.5<0,1,0.001>-Mod 1 step 5
+slider39:0.5<0,1,0.001>-Mod 1 step 6
+slider40:0.5<0,1,0.001>-Mod 1 step 7
+slider41:0.5<0,1,0.001>-Mod 1 step 8
+slider42:0.5<0,1,0.001>-Mod 1 step 9
+slider43:0.5<0,1,0.001>-Mod 1 step 10
+slider44:0.5<0,1,0.001>-Mod 1 step 11
+slider45:0.5<0,1,0.001>-Mod 1 step 12
+slider46:0.5<0,1,0.001>-Mod 1 step 13
+slider47:0.5<0,1,0.001>-Mod 1 step 14
+slider48:0.5<0,1,0.001>-Mod 1 step 15
+slider49:0.5<0,1,0.001>-Mod 1 step 16
+slider50:0<0,8,1{Off,LFO,Follower,Step,ADSR,Random,MIDI,Shape,Math}>-Mod 2 Type
+slider51:0<0,4,1{Sine,Triangle,Saw,Square,Random}>-Mod 2 Shape
+slider52:1<0,1,1{Free,Beat}>-Mod 2 Sync
+slider53:1<0.01,20,0.001>-Mod 2 Rate Hz
+slider54:1<0.0625,16,0.0001>-Mod 2 Rate beats
+slider55:0<0,1,0.01>-Mod 2 Phase
+slider56:0<0,1,0.01>-Mod 2 Smooth
+slider57:10<0.1,5000,0.1>-Mod 2 Attack ms
+slider58:200<1,5000,1>-Mod 2 Release ms
+slider59:0<-24,24,0.1>-Mod 2 Gain dB
+slider60:0<0,1,1{1/2,3/4 sidechain}>-Mod 2 Follower input
+slider61:16<1,64,1>-Mod 2 Steps
+slider62:300<1,5000,1>-Mod 2 Decay ms
+slider63:0.7<0,1,0.001>-Mod 2 Sustain
+slider64:0<0,3,1{MIDI note,Onset,Beats,Macro}>-Mod 2 Trigger
+slider65:-24<-60,0,0.1>-Mod 2 Threshold dB
+slider66:0.5<0,1,0.001>-Mod 2 step 1
+slider67:0.5<0,1,0.001>-Mod 2 step 2
+slider68:0.5<0,1,0.001>-Mod 2 step 3
+slider69:0.5<0,1,0.001>-Mod 2 step 4
+slider70:0.5<0,1,0.001>-Mod 2 step 5
+slider71:0.5<0,1,0.001>-Mod 2 step 6
+slider72:0.5<0,1,0.001>-Mod 2 step 7
+slider73:0.5<0,1,0.001>-Mod 2 step 8
+slider74:0.5<0,1,0.001>-Mod 2 step 9
+slider75:0.5<0,1,0.001>-Mod 2 step 10
+slider76:0.5<0,1,0.001>-Mod 2 step 11
+slider77:0.5<0,1,0.001>-Mod 2 step 12
+slider78:0.5<0,1,0.001>-Mod 2 step 13
+slider79:0.5<0,1,0.001>-Mod 2 step 14
+slider80:0.5<0,1,0.001>-Mod 2 step 15
+slider81:0.5<0,1,0.001>-Mod 2 step 16
+slider82:0<0,8,1{Off,LFO,Follower,Step,ADSR,Random,MIDI,Shape,Math}>-Mod 3 Type
+slider83:0<0,4,1{Sine,Triangle,Saw,Square,Random}>-Mod 3 Shape
+slider84:1<0,1,1{Free,Beat}>-Mod 3 Sync
+slider85:1<0.01,20,0.001>-Mod 3 Rate Hz
+slider86:1<0.0625,16,0.0001>-Mod 3 Rate beats
+slider87:0<0,1,0.01>-Mod 3 Phase
+slider88:0<0,1,0.01>-Mod 3 Smooth
+slider89:10<0.1,5000,0.1>-Mod 3 Attack ms
+slider90:200<1,5000,1>-Mod 3 Release ms
+slider91:0<-24,24,0.1>-Mod 3 Gain dB
+slider92:0<0,1,1{1/2,3/4 sidechain}>-Mod 3 Follower input
+slider93:16<1,64,1>-Mod 3 Steps
+slider94:300<1,5000,1>-Mod 3 Decay ms
+slider95:0.7<0,1,0.001>-Mod 3 Sustain
+slider96:0<0,3,1{MIDI note,Onset,Beats,Macro}>-Mod 3 Trigger
+slider97:-24<-60,0,0.1>-Mod 3 Threshold dB
+slider98:0.5<0,1,0.001>-Mod 3 step 1
+slider99:0.5<0,1,0.001>-Mod 3 step 2
+slider100:0.5<0,1,0.001>-Mod 3 step 3
+slider101:0.5<0,1,0.001>-Mod 3 step 4
+slider102:0.5<0,1,0.001>-Mod 3 step 5
+slider103:0.5<0,1,0.001>-Mod 3 step 6
+slider104:0.5<0,1,0.001>-Mod 3 step 7
+slider105:0.5<0,1,0.001>-Mod 3 step 8
+slider106:0.5<0,1,0.001>-Mod 3 step 9
+slider107:0.5<0,1,0.001>-Mod 3 step 10
+slider108:0.5<0,1,0.001>-Mod 3 step 11
+slider109:0.5<0,1,0.001>-Mod 3 step 12
+slider110:0.5<0,1,0.001>-Mod 3 step 13
+slider111:0.5<0,1,0.001>-Mod 3 step 14
+slider112:0.5<0,1,0.001>-Mod 3 step 15
+slider113:0.5<0,1,0.001>-Mod 3 step 16
+slider114:0<0,8,1{Off,LFO,Follower,Step,ADSR,Random,MIDI,Shape,Math}>-Mod 4 Type
+slider115:0<0,4,1{Sine,Triangle,Saw,Square,Random}>-Mod 4 Shape
+slider116:1<0,1,1{Free,Beat}>-Mod 4 Sync
+slider117:1<0.01,20,0.001>-Mod 4 Rate Hz
+slider118:1<0.0625,16,0.0001>-Mod 4 Rate beats
+slider119:0<0,1,0.01>-Mod 4 Phase
+slider120:0<0,1,0.01>-Mod 4 Smooth
+slider121:10<0.1,5000,0.1>-Mod 4 Attack ms
+slider122:200<1,5000,1>-Mod 4 Release ms
+slider123:0<-24,24,0.1>-Mod 4 Gain dB
+slider124:0<0,1,1{1/2,3/4 sidechain}>-Mod 4 Follower input
+slider125:16<1,64,1>-Mod 4 Steps
+slider126:300<1,5000,1>-Mod 4 Decay ms
+slider127:0.7<0,1,0.001>-Mod 4 Sustain
+slider128:0<0,3,1{MIDI note,Onset,Beats,Macro}>-Mod 4 Trigger
+slider129:-24<-60,0,0.1>-Mod 4 Threshold dB
+slider130:0.5<0,1,0.001>-Mod 4 step 1
+slider131:0.5<0,1,0.001>-Mod 4 step 2
+slider132:0.5<0,1,0.001>-Mod 4 step 3
+slider133:0.5<0,1,0.001>-Mod 4 step 4
+slider134:0.5<0,1,0.001>-Mod 4 step 5
+slider135:0.5<0,1,0.001>-Mod 4 step 6
+slider136:0.5<0,1,0.001>-Mod 4 step 7
+slider137:0.5<0,1,0.001>-Mod 4 step 8
+slider138:0.5<0,1,0.001>-Mod 4 step 9
+slider139:0.5<0,1,0.001>-Mod 4 step 10
+slider140:0.5<0,1,0.001>-Mod 4 step 11
+slider141:0.5<0,1,0.001>-Mod 4 step 12
+slider142:0.5<0,1,0.001>-Mod 4 step 13
+slider143:0.5<0,1,0.001>-Mod 4 step 14
+slider144:0.5<0,1,0.001>-Mod 4 step 15
+slider145:0.5<0,1,0.001>-Mod 4 step 16
+slider146:-1<-1,100000,0.0001>-Processing position
+slider147:0<0,63,1>-Link id (other tracks: 0 = none)
+slider148:0<0,15,1>-Link project slot (one per open project)
+slider149:0<0,2,1{Loop,1-shot,Manual}>-Mod 1 Shape mode
+slider150:0<0,1,0.0001>-Mod 1 Shape position
+slider151:384484101<0,800000000,1>-Mod 1 Shape point 1
+slider152:388327021<0,800000000,1>-Mod 1 Shape point 2
+slider153:384487941<0,800000000,1>-Mod 1 Shape point 3
+slider154:0<0,800000000,1>-Mod 1 Shape point 4
+slider155:0<0,800000000,1>-Mod 1 Shape point 5
+slider156:0<0,800000000,1>-Mod 1 Shape point 6
+slider157:0<0,800000000,1>-Mod 1 Shape point 7
+slider158:0<0,800000000,1>-Mod 1 Shape point 8
+slider159:0<0,800000000,1>-Mod 1 Shape point 9
+slider160:0<0,800000000,1>-Mod 1 Shape point 10
+slider161:0<0,800000000,1>-Mod 1 Shape point 11
+slider162:0<0,800000000,1>-Mod 1 Shape point 12
+slider163:0<0,800000000,1>-Mod 1 Shape point 13
+slider164:0<0,800000000,1>-Mod 1 Shape point 14
+slider165:0<0,800000000,1>-Mod 1 Shape point 15
+slider166:0<0,800000000,1>-Mod 1 Shape point 16
+slider167:0<0,2,1{Loop,1-shot,Manual}>-Mod 2 Shape mode
+slider168:0<0,1,0.0001>-Mod 2 Shape position
+slider169:384484101<0,800000000,1>-Mod 2 Shape point 1
+slider170:388327021<0,800000000,1>-Mod 2 Shape point 2
+slider171:384487941<0,800000000,1>-Mod 2 Shape point 3
+slider172:0<0,800000000,1>-Mod 2 Shape point 4
+slider173:0<0,800000000,1>-Mod 2 Shape point 5
+slider174:0<0,800000000,1>-Mod 2 Shape point 6
+slider175:0<0,800000000,1>-Mod 2 Shape point 7
+slider176:0<0,800000000,1>-Mod 2 Shape point 8
+slider177:0<0,800000000,1>-Mod 2 Shape point 9
+slider178:0<0,800000000,1>-Mod 2 Shape point 10
+slider179:0<0,800000000,1>-Mod 2 Shape point 11
+slider180:0<0,800000000,1>-Mod 2 Shape point 12
+slider181:0<0,800000000,1>-Mod 2 Shape point 13
+slider182:0<0,800000000,1>-Mod 2 Shape point 14
+slider183:0<0,800000000,1>-Mod 2 Shape point 15
+slider184:0<0,800000000,1>-Mod 2 Shape point 16
+slider185:0<0,2,1{Loop,1-shot,Manual}>-Mod 3 Shape mode
+slider186:0<0,1,0.0001>-Mod 3 Shape position
+slider187:384484101<0,800000000,1>-Mod 3 Shape point 1
+slider188:388327021<0,800000000,1>-Mod 3 Shape point 2
+slider189:384487941<0,800000000,1>-Mod 3 Shape point 3
+slider190:0<0,800000000,1>-Mod 3 Shape point 4
+slider191:0<0,800000000,1>-Mod 3 Shape point 5
+slider192:0<0,800000000,1>-Mod 3 Shape point 6
+slider193:0<0,800000000,1>-Mod 3 Shape point 7
+slider194:0<0,800000000,1>-Mod 3 Shape point 8
+slider195:0<0,800000000,1>-Mod 3 Shape point 9
+slider196:0<0,800000000,1>-Mod 3 Shape point 10
+slider197:0<0,800000000,1>-Mod 3 Shape point 11
+slider198:0<0,800000000,1>-Mod 3 Shape point 12
+slider199:0<0,800000000,1>-Mod 3 Shape point 13
+slider200:0<0,800000000,1>-Mod 3 Shape point 14
+slider201:0<0,800000000,1>-Mod 3 Shape point 15
+slider202:0<0,800000000,1>-Mod 3 Shape point 16
+slider203:0<0,2,1{Loop,1-shot,Manual}>-Mod 4 Shape mode
+slider204:0<0,1,0.0001>-Mod 4 Shape position
+slider205:384484101<0,800000000,1>-Mod 4 Shape point 1
+slider206:388327021<0,800000000,1>-Mod 4 Shape point 2
+slider207:384487941<0,800000000,1>-Mod 4 Shape point 3
+slider208:0<0,800000000,1>-Mod 4 Shape point 4
+slider209:0<0,800000000,1>-Mod 4 Shape point 5
+slider210:0<0,800000000,1>-Mod 4 Shape point 6
+slider211:0<0,800000000,1>-Mod 4 Shape point 7
+slider212:0<0,800000000,1>-Mod 4 Shape point 8
+slider213:0<0,800000000,1>-Mod 4 Shape point 9
+slider214:0<0,800000000,1>-Mod 4 Shape point 10
+slider215:0<0,800000000,1>-Mod 4 Shape point 11
+slider216:0<0,800000000,1>-Mod 4 Shape point 12
+slider217:0<0,800000000,1>-Mod 4 Shape point 13
+slider218:0<0,800000000,1>-Mod 4 Shape point 14
+slider219:0<0,800000000,1>-Mod 4 Shape point 15
+slider220:0<0,800000000,1>-Mod 4 Shape point 16
+slider221:0<-1,1,0.01>-Mod 1 LFO bend
+slider222:0<0,24,1>-Mod 1 LFO time steps
+slider223:0<0,1,0.01>-Mod 1 LFO jitter
+slider224:0<-1,1,0.01>-Mod 1 LFO offset
+slider225:0<0,1,1{Off,On}>-Mod 1 LFO hold
+slider226:0<0,11,1{Off,Note,Onset,Macro 1,Macro 2,Macro 3,Macro 4,Macro 5,Macro 6,Macro 7,Macro 8}>-Mod 1 LFO retrigger
+slider227:0<0,2,1{-,Down,Glider}>-Mod 1 LFO wave 2
+slider228:0<-1,1,0.01>-Mod 2 LFO bend
+slider229:0<0,24,1>-Mod 2 LFO time steps
+slider230:0<0,1,0.01>-Mod 2 LFO jitter
+slider231:0<-1,1,0.01>-Mod 2 LFO offset
+slider232:0<0,1,1{Off,On}>-Mod 2 LFO hold
+slider233:0<0,11,1{Off,Note,Onset,Macro 1,Macro 2,Macro 3,Macro 4,Macro 5,Macro 6,Macro 7,Macro 8}>-Mod 2 LFO retrigger
+slider234:0<0,2,1{-,Down,Glider}>-Mod 2 LFO wave 2
+slider235:0<-1,1,0.01>-Mod 3 LFO bend
+slider236:0<0,24,1>-Mod 3 LFO time steps
+slider237:0<0,1,0.01>-Mod 3 LFO jitter
+slider238:0<-1,1,0.01>-Mod 3 LFO offset
+slider239:0<0,1,1{Off,On}>-Mod 3 LFO hold
+slider240:0<0,11,1{Off,Note,Onset,Macro 1,Macro 2,Macro 3,Macro 4,Macro 5,Macro 6,Macro 7,Macro 8}>-Mod 3 LFO retrigger
+slider241:0<0,2,1{-,Down,Glider}>-Mod 3 LFO wave 2
+slider242:0<-1,1,0.01>-Mod 4 LFO bend
+slider243:0<0,24,1>-Mod 4 LFO time steps
+slider244:0<0,1,0.01>-Mod 4 LFO jitter
+slider245:0<-1,1,0.01>-Mod 4 LFO offset
+slider246:0<0,1,1{Off,On}>-Mod 4 LFO hold
+slider247:0<0,11,1{Off,Note,Onset,Macro 1,Macro 2,Macro 3,Macro 4,Macro 5,Macro 6,Macro 7,Macro 8}>-Mod 4 LFO retrigger
+slider248:0<0,2,1{-,Down,Glider}>-Mod 4 LFO wave 2
+slider249:0<0,1000000,1>-Instance id (set by itself)
+slider250:0<0,15,1>-Follower duck (bits: Mod 1 = 1 .. Mod 4 = 8)
+slider251:1020200<0,1030301,1>-Mod 1 depth / delay / mix (packed)
+slider252:1020200<0,1030301,1>-Mod 2 depth / delay / mix (packed)
+slider253:1020200<0,1030301,1>-Mod 3 depth / delay / mix (packed)
+slider254:1020200<0,1030301,1>-Mod 4 depth / delay / mix (packed)
+slider255:0<0,4734975,1>-Mod 1 / 2 MIDI CC out (packed)
+slider256:0<0,4734975,1>-Mod 3 / 4 MIDI CC out (packed)
+
+
+
+options:gmem=tobo_rack
+in_pin:in 1
+in_pin:in 2
+in_pin:sidechain 1
+in_pin:sidechain 2
+out_pin:out 1
+out_pin:out 2
+out_pin:sidechain 1
+out_pin:sidechain 2
+
+@init
+ext_noinit = 1;
+trm_b = 0;
+cco_l0 = cco_l1 = cco_l2 = cco_l3 = -1;
+
+trm_ph = 0; trm_last = 8; trm_rnd = 16; trm_sm = 24;
+
+trm_env = 32; trm_fa = 40; trm_fr = 48; trm_fin = 56; trm_fon = 64;
+
+
+adr_gate = 72; adr_ton = 80; adr_toff = 88; adr_l0 = 96; adr_loff = 104; adr_vf = 112;
+adr_oenv = 120; adr_oon = 128; adr_oin = 136; adr_bph = 144; adr_mg = 152;
+
+adr_a = 160; adr_d = 168; adr_r = 176; adr_s = 184; adr_c = 192;
+
+adr_tm = 200; adr_bpe = 208; adr_cd = 216; adr_cr = 224; adr_pk = 232; adr_hd = 240; adr_gl = 248;
+
+adr_held = 1000; adr_nheld = 0; adr_buf = 4000;
+adr_ns = 0;
+adr_oa = exp(-1 / (0.001 * srate)); adr_or = exp(-1 / (0.030 * srate));
+
+
+
+lfx_rt = 440; lfx_off = 448; lfx_hw = 456; lfx_hp = 464; lfx_hv = 472; lfx_jt = 480; lfx_jc = 488; lfx_rc = 496;
+lfx_g = 504; lfx_ton = 512; lfx_mg = 520; lfx_gp = 528; lfx_ep = 536;
+
+
+
+fdl_mx = 560; fdl_w = 568; fdl_t = 200000; fdl_v = 220000;
+function fdl_dep(k) ( (floor(slider(251 + k) + 0.5) % 101) / 100 );
+function fdl_ms(k) ( (floor(floor(slider(251 + k) + 0.5) / 101) % 101) * 10 );
+function fdl_mix(k) ( min(100, floor(floor(slider(251 + k) + 0.5) / 10201)) / 100 );
+loop(4, lfx_rc[trm_b] = -1; trm_b += 1;); trm_b = 0;
+function beats_of(b) local(x, n) ( b = max(b, 0.0625); x = b * 6; n = floor(x + 0.5); abs(x - n) < 0.002 ? n / 6 : b );
+function lfx_s(k, j) ( slider(221 + 7 * k + j) );
+function lfx_src(k) ( floor(lfx_s(k, 5) + 0.5) );
+
+function lfx_ask(k) (
+  lfx_id = slider249 >= 1 ? gmem[5000000 + (floor(slider249) % 100000) * 4 + k] : 0;
+  lfx_rc[k] >= 0 && lfx_id != lfx_rc[k] ? lfx_rt[k] = 1;
+  lfx_rc[k] = lfx_id;
+  lfx_src(k) >= 3 ? (
+    lfx_m = slider(max(1, min(8, lfx_src(k) - 2)));
+    !lfx_mg[k] && lfx_m >= 0.5 ? ( lfx_mg[k] = 1; lfx_rt[k] = 1; );
+    lfx_mg[k] && lfx_m < 0.45 ? lfx_mg[k] = 0;
+  );
+);
+
+function adr_bend(x, c) ( x = max(0, min(1, x)); c >= 0 ? 1 - (1 - x) ^ (1 + 4 * c) : x ^ (1 - 4 * c) );
+
+function adr_at(k, t) local(e, L) (
+  adr_gate[k] ? (
+    e = t - adr_ton[k];
+    e < adr_a[k] ? L = adr_l0[k] + (adr_pk[k] - adr_l0[k]) * adr_bend(e / adr_a[k], adr_c[k]) : (
+      e < adr_a[k] + adr_hd[k] ? L = adr_pk[k] : (
+        e -= adr_hd[k];
+        e < adr_a[k] + adr_d[k] ? L = adr_pk[k] + (adr_s[k] - adr_pk[k]) * adr_bend((e - adr_a[k]) / adr_d[k], adr_cd[k]) : L = adr_s[k];
+      );
+    );
+  ) : (
+    e = t - adr_toff[k];
+    L = e < adr_r[k] ? adr_loff[k] * (1 - adr_bend(e / adr_r[k], adr_cr[k])) : 0;
+  );
+  L;
+);
+
+function adr_phase(k, t) local(e) (
+  adr_gate[k] ? (
+    e = t - adr_ton[k];
+
+    e < adr_a[k] ? e / adr_a[k] / 4 : e < adr_a[k] + adr_hd[k] ? 0.25 : (
+      e -= adr_hd[k];
+      e < adr_a[k] + adr_d[k] ? (1 + (e - adr_a[k]) / adr_d[k]) / 4 : 0.5;
+    );
+  ) : (
+    e = t - adr_toff[k];
+    e < adr_r[k] ? (3 + e / adr_r[k]) / 4 : 1;
+  );
+);
+function adr_on(k, t, vel) local(v) (
+
+
+  v = 1 - slider(18 + 32 * k + 5) + slider(18 + 32 * k + 5) * vel / 127;
+  adr_l0[k] = v > 0.000001 ? adr_at(k, t) * adr_vf[k] / v : 0;
+  adr_gate[k] = 1; adr_ton[k] = t; adr_vf[k] = v;
+);
+function adr_off(k, t) (
+  adr_gate[k] ? ( adr_loff[k] = adr_at(k, t); adr_gate[k] = 0; adr_toff[k] = t; );
+);
+
+
+
+rnd_from = 256; rnd_to = 264; rnd_t0 = 272; rnd_len = 280; rnd_ph = 288; rnd_g = 296; rnd_ton = 304; rnd_tm = 312;
+rnd_wd = 320; rnd_li = 328; rnd_qe = 336;
+
+
+
+function rnd_md(x) ( x - floor(x / 2147483647) * 2147483647 );
+
+function rnd_sq(x) local(a, b) ( a = floor(x / 65536); b = x - a * 65536; rnd_md(a * a * 2 + a * b * 131072 + b * b) );
+function rnd_hash(i, s, k) local(x) (
+  x = max(1, rnd_md(i * 7919 + s * 104729 + k * 15485863 + 1));
+  loop(3, x = rnd_md(x * 48271); x = rnd_md(rnd_sq(x) + x + 12345););
+  x / 2147483647;
+);
+function rnd_at(k, t) local(x) (
+  x = rnd_len[k] > 0 ? max(0, min(1, (t - rnd_t0[k]) / rnd_len[k])) : 1;
+  rnd_wd[k] ? x = x * x * (3 - 2 * x);
+  rnd_from[k] + (rnd_to[k] - rnd_from[k]) * x;
+);
+function rnd_glide(k) ( slider(18 + 32 * k + 22) <= 0.0005 ? 0 : 0.1 * 50000 ^ slider(18 + 32 * k + 22) * 0.001 * srate );
+
+function rnd_tr(k) ( floor(slider(18 + 32 * k + 23) * 2 + 0.5) );
+function rnd_seed(k) ( floor(slider(18 + 32 * k + 24) * 99 + 0.5) );
+
+function rnd_ev(k, t) (
+  rnd_from[k] = rnd_at(k, t);
+  rnd_to[k] = slider(18 + 32 * k + 25) >= 0.5 && (play_state & 1) ?
+    rnd_hash(floor((play_position + (t - adr_ns) / srate) * 1000 + 0.5), rnd_seed(k), k) : rand(1);
+  rnd_t0[k] = t; rnd_len[k] = rnd_glide(k);
+);
+
+
+
+mi_in = 344; mi_y = 352; mi_tgt = 360; mi_t = 368; mi_inc = 376; mi_ss = 384; mi_lcc = 392;
+
+function mth_in(n, k) ( n <= 0 ? 1 : n == k + 1 ? 0 : n <= 4 ? slider(8 + n) : slider(min(12, n) - 4) );
+function stp_v(k, i) local(j, v, d) (
+  i < 16 ? slider(18 + 32 * k + 16 + i) : (
+    j = i - 16; d = floor(j / 3); v = floor(slider(151 + 18 * k + d) + 0.5);
+    v < 1 || v > 1030301 ? 0.5 : ( v -= 1; j -= d * 3; loop(j, v = floor(v / 101)); (v % 101) / 100; );
+  );
+);
+stp_li = 704; stp_ri = 712; stp_ty = 720; lf2_tc = 728; lf2_of = 736;
+function lf2_rd(k) local(v) (
+  v = floor(slider(166 + 18 * k) + 0.5);
+
+  v < 1 || v > 527514112 || slider(165 + 18 * k) >= 1 ? ( lf2_sum = 0; lf2_wd = 0.5; ) : (
+    v -= 1; lf2_w = v % 8; v = floor(v / 8); lf2_sum = v % 8; v = floor(v / 8); lf2_r = v % 8; v = floor(v / 8);
+    lf2_am = (v % 101) / 100; v = floor(v / 101); lf2_ph = (v % 101) / 100; lf2_wd = max(0.01, min(0.99, floor(v / 101) / 100));
+    lf2_r = lf2_r == 0 ? 0.25 : lf2_r == 1 ? 1 / 3 : lf2_r == 2 ? 0.5 : lf2_r == 3 ? 1 : lf2_r == 7 ? 8 : lf2_r - 2;
+  );
+);
+function lf2_wave(w, q) ( w == 0 ? -cos(2 * $pi * q) : w == 1 ? (q < 0.5 ? 4 * q - 1 : 3 - 4 * q) : w == 2 ? 2 * q - 1 : w == 3 ? (q < 0.5 ? 1 : -1) : 1 - 2 * q );
+function lf2_mix(a, b, m, c) ( m == 1 ? a + c * b : m == 2 ? a - c * b : m == 3 ? a * (1 - c + c * b) : m == 4 ? a + c * (min(a, b) - a) : a + c * (max(a, b) - a) );
+function mi_src(k) ( floor(slider(18 + 32 * k + 16) * 6 + 0.5) );
+
+
+sh_t0 = 400; sh_ph = 408; sh_g = 416; sh_ton = 424;
+
+
+
+sh_vel = 600; sh_rn = 608; sh_hd = 680; sh_fz = 688; sh_lp = 696;
+loop(4, sh_vel[trm_b] = 1; trm_b += 1;); trm_b = 0;
+loop(4, sh_t0[trm_b] = -1; trm_b += 1;); trm_b = 0;
+
+function sh_dec(v) local(w) (
+  w = floor(v + 0.5) - 1;
+  sh_x = (w - floor(w / 3841) * 3841) / 3840; w = floor(w / 3841);
+  sh_y = (w - floor(w / 1001) * 1001) / 1000; sh_c = (floor(w / 1001) - 100) / 100;
+);
+
+
+function sh_val(k, p) local(b, i, v, px, py, out, done, f) (
+  b = 149 + 18 * k + 2; out = 0; done = 0; px = -1; i = 0;
+  loop(16,
+    v = slider(b + i);
+    !done && v >= 1 ? (
+      sh_dec(v);
+      sh_y = max(0, min(1, sh_y + sh_rn[k * 16 + i] * slider(221 + 7 * k + 2)));
+      px < 0 ? ( out = sh_y; p <= sh_x ? done = 1; ) : (
+        p <= sh_x ? (
+          f = sh_x > px ? (p - px) / (sh_x - px) : 1;
+          out = py + (sh_y - py) * adr_bend(f, sh_c); done = 1;
+        ) : out = sh_y;
+      );
+      px = sh_x; py = sh_y;
+    );
+    i += 1;
+  );
+  out;
+);
+function sh_roll(k) local(i) ( i = 0; loop(16, sh_rn[k * 16 + i] = rand(1) - 0.5; i += 1;); );
+function sh_on(k, t, vel) ( sh_t0[k] = t; sh_vel[k] = vel; sh_hd[k] = 1; sh_fz[k] = 0; sh_roll(k); );
+
+function sh_hx(k) local(n, c, i) (
+  n = floor(slider(221 + 7 * k + 1) + 0.5); c = 0; i = 0;
+  loop(16, slider(149 + 18 * k + 2 + i) >= 1 ? c += 1; i += 1;);
+  n >= 2 && n < c ? ( sh_dec(slider(149 + 18 * k + 2 + n - 1)); sh_x; ) : -1;
+);
+function mi_tau(k) ( slider(18 + 32 * k + 6) < 0.0005 ? 0 : 0.1 * 50000 ^ slider(18 + 32 * k + 6) * 0.001 * srate );
+
+function mi_curve(k, x) local(c, d) (
+  c = max(-1, min(1, 2 * slider(18 + 32 * k + 20) - 1));
+  mi_src(k) == 3 ? ( d = x - 0.5; 0.5 + (d < 0 ? -1 : 1) * adr_bend(abs(d) * 2, c) / 2 ) : adr_bend(x, c);
+);
+
+function mi_adv(k, t) local(tau, e) (
+  tau = mi_tau(k); e = t - mi_t[k];
+  tau > 0 && e > 0 ? mi_y[k] = mi_tgt[k] + (mi_y[k] - mi_tgt[k]) * exp(-e / tau) : tau <= 0 ? mi_y[k] = mi_tgt[k];
+  mi_t[k] = max(mi_t[k], t);
+);
+function mi_set(k, t, x) ( mi_adv(k, t); mi_in[k] = x; mi_tgt[k] = mi_curve(k, x); );
+
+function mi_ev(k, t, st, d1, d2, len) local(s, b, lo, hi, n, cc, v) (
+  s = mi_src(k); b = 18 + 32 * k;
+  st == 0x90 && len >= 3 && d2 > 0 ? (
+    s == 0 ? mi_set(k, t, d2 / 127);
+    s == 1 ? (
+      lo = floor(slider(b + 18) * 127 + 0.5); hi = floor(slider(b + 19) * 127 + 0.5);
+      mi_set(k, t, max(0, min(1, (d1 - lo) / max(1, hi - lo))));
+    );
+    s == 5 ? mi_set(k, t, rand(1));
+    s == 6 ? (
+      n = max(1, floor(slider(b + 11) + 0.5)); mi_inc[k] = (mi_inc[k] + 1) % n;
+      mi_set(k, t, n > 1 ? mi_inc[k] / (n - 1) : 0);
+    );
+  );
+  st == 0xB0 && len >= 3 && s == 2 ? (
+    cc = floor(slider(b + 17) * 128 + 0.5) - 1;
+
+
+
+    cc < 0 ? ( mi_lcc[k] == 0 && d1 < 120 ? mi_lcc[k] = d1 + 1; d1 + 1 == mi_lcc[k] ? mi_set(k, t, d2 / 127); ) : d1 == cc ? mi_set(k, t, d2 / 127);
+  );
+
+  st == 0xE0 && len >= 3 && s == 3 ? ( v = d1 + d2 * 128; mi_set(k, t, v < 8192 ? v / 16384 : 0.5 + (v - 8192) / 16382) );
+
+  st == 0xD0 && len >= 2 && s == 4 ? mi_set(k, t, d1 / 127);
+  st == 0xA0 && len >= 3 && s == 4 ? mi_set(k, t, d2 / 127);
+);
+
+@block
+trm_b = (trm_b + 1) % 1000000;
+
+slider249 < 1 ? ( slider249 = 1 + floor(rand(999998)); sliderchange(slider249); );
+
+cco_k = 0;
+loop(4,
+  cco_p = floor(slider(255 + (cco_k >> 1)) + 0.5);
+  cco_c = (cco_k & 1) ? floor(cco_p / 2176) : (cco_p - 2176 * floor(cco_p / 2176));
+  cco_ch = floor(cco_c / 128); cco_cc = cco_c - 128 * cco_ch;
+  cco_v = floor(max(0, min(1, slider(9 + cco_k))) * 127 + 0.5);
+  cco_on = cco_ch >= 1 && cco_ch <= 16 && slider(18 + 32 * cco_k) >= 1;
+  cco_l = cco_l3;
+  cco_k == 0 ? (cco_l = cco_l0);
+  cco_k == 1 ? (cco_l = cco_l1);
+  cco_k == 2 ? (cco_l = cco_l2);
+  cco_cc == 120 ? cco_v = floor(max(0, min(1, slider(9 + cco_k))) * 16383 + 0.5);
+  cco_on && cco_v != cco_l ? (
+    cco_cc == 120 ? midisend(0, 0xE0 + cco_ch - 1, cco_v & 127, cco_v >> 7) :
+    cco_cc == 121 ? midisend(0, 0xD0 + cco_ch - 1, cco_v, 0) : midisend(0, 0xB0 + cco_ch - 1, cco_cc, cco_v);
+    cco_l = cco_v;
+  );
+  !cco_on ? (cco_l = -1);
+  cco_k == 0 ? (cco_l0 = cco_l);
+  cco_k == 1 ? (cco_l1 = cco_l);
+  cco_k == 2 ? (cco_l2 = cco_l);
+  cco_k == 3 ? (cco_l3 = cco_l);
+  cco_k += 1;
+);
+adr_ns += adr_si; adr_si = 0;
+
+adr_mid = 0;
+trm_k = 0;
+loop(4,
+  trm_base = 18 + 32 * trm_k;
+  slider(trm_base) == 4 ? (
+    adr_a[trm_k] = max(1, slider(trm_base + 7) * 0.001 * srate);
+    adr_d[trm_k] = max(1, slider(trm_base + 12) * 0.001 * srate);
+    adr_r[trm_k] = max(1, slider(trm_base + 8) * 0.001 * srate);
+    adr_s[trm_k] = max(0, min(1, slider(trm_base + 13)));
+    adr_pk[trm_k] = max(0, min(1, 2 * slider(trm_base + 28)));
+    adr_c[trm_k] = max(-1, min(1, 2 * slider(trm_base + 29) - 1));
+    adr_cd[trm_k] = max(-1, min(1, 2 * slider(trm_base + 30) - 1));
+    adr_cr[trm_k] = max(-1, min(1, 2 * slider(trm_base + 31) - 1));
+    adr_hd[trm_k] = slider(trm_base + 27) > 0.5 ? 0.1 * 50000 ^ (2 * slider(trm_base + 27) - 1) * 0.001 * srate : 0;
+    adr_gl[trm_k] = max(0.01, min(0.99, slider(trm_base + 26)));
+    adr_oin[trm_k] = slider(trm_base + 10) >= 0.5;
+    adr_oon[trm_k] = slider(trm_base + 14) == 1;
+    slider(trm_base + 14) == 0 ? adr_mid = 1;
+
+    slider(trm_base + 14) != adr_tm[trm_k] ? ( adr_off(trm_k, adr_ns); adr_mg[trm_k] = 0; );
+    adr_tm[trm_k] = slider(trm_base + 14);
+  ) : (
+    adr_oon[trm_k] = 0; adr_gate[trm_k] ? adr_off(trm_k, adr_ns);
+
+    slider(trm_base) == 5 ? (
+      adr_oin[trm_k] = slider(trm_base + 10) >= 0.5;
+      adr_oon[trm_k] = rnd_tr(trm_k) == 2;
+      rnd_tr(trm_k) == 1 ? adr_mid = 1;
+      rnd_tr(trm_k) != rnd_tm[trm_k] ? rnd_g[trm_k] = 0;
+      rnd_tm[trm_k] = rnd_tr(trm_k);
+      rnd_wd[trm_k] = slider(trm_base + 21) >= 0.5;
+    );
+
+    slider(trm_base) == 1 || slider(trm_base) == 3 ? (
+      adr_oin[trm_k] = slider(trm_base + 10) >= 0.5;
+      adr_oon[trm_k] = lfx_src(trm_k) == 2;
+      lfx_src(trm_k) == 1 ? adr_mid = 1;
+    );
+
+    slider(trm_base) == 7 ? (
+      adr_oin[trm_k] = slider(trm_base + 10) >= 0.5;
+      adr_oon[trm_k] = slider(trm_base + 14) == 1;
+      slider(trm_base + 14) != 1 ? adr_mid = 1;
+    );
+
+    slider(trm_base) == 6 ? (
+      adr_mid = 1;
+      mi_src(trm_k) != mi_ss[trm_k] ? (
+        mi_in[trm_k] = mi_src(trm_k) == 3 ? 0.5 : 0; mi_inc[trm_k] = 0; mi_lcc[trm_k] = 0;
+        mi_y[trm_k] = mi_curve(trm_k, mi_in[trm_k]); mi_t[trm_k] = adr_ns;
+      );
+      mi_ss[trm_k] = mi_src(trm_k);
+      slider(trm_base + 17) > 0.001 ? mi_lcc[trm_k] = 0;
+
+
+
+      (play_state & 1) && !adr_wasplay ? (
+        mi_inc[trm_k] = 0;
+        (mi_src(trm_k) == 0 || mi_src(trm_k) == 1 || mi_src(trm_k) == 5 || mi_src(trm_k) == 6) ? (
+          mi_in[trm_k] = 0; mi_tgt[trm_k] = mi_y[trm_k] = mi_curve(trm_k, 0); mi_t[trm_k] = adr_ns;
+        );
+      );
+      mi_adv(trm_k, adr_ns); mi_tgt[trm_k] = mi_curve(trm_k, mi_in[trm_k]);
+    );
+  );
+  trm_k += 1;
+);
+
+
+!adr_mid && adr_nheld > 0 ? ( memset(adr_held, 0, 2048); adr_nheld = 0; );
+adr_mid ? (
+  while ((adr_len = midirecv_buf(adr_ofs, adr_buf, 65536)) > 0) (
+    adr_st = adr_buf[0] & 0xF0; adr_ch = adr_buf[0] & 0x0F;
+    adr_len >= 3 && (adr_st == 0x90 || adr_st == 0x80) ? (
+      adr_nn = adr_held + adr_ch * 128 + (adr_buf[1] & 0x7F);
+      adr_st == 0x90 && adr_buf[2] > 0 ? (
+        adr_nn[0] == 0 ? ( adr_nn[0] = 1; adr_nheld += 1; );
+        trm_k = 0; loop(4, slider(18 + 32 * trm_k) == 4 && slider(18 + 32 * trm_k + 14) == 0 ? adr_on(trm_k, adr_ns + adr_ofs, adr_buf[2]); trm_k += 1;);
+        trm_k = 0; loop(4, slider(18 + 32 * trm_k) == 5 && rnd_tr(trm_k) == 1 ? rnd_ev(trm_k, adr_ns + adr_ofs); trm_k += 1;);
+        trm_k = 0; loop(4, slider(18 + 32 * trm_k) == 7 && slider(18 + 32 * trm_k + 14) != 1 ? sh_on(trm_k, adr_ns + adr_ofs, adr_buf[2] / 127); trm_k += 1;);
+        trm_k = 0; loop(4, (slider(18 + 32 * trm_k) == 1 || slider(18 + 32 * trm_k) == 3) && lfx_src(trm_k) == 1 ? lfx_rt[trm_k] = 1; trm_k += 1;);
+      ) : (
+        adr_nn[0] ? ( adr_nn[0] = 0; adr_nheld = max(0, adr_nheld - 1); );
+        adr_nheld == 0 ? ( trm_k = 0; loop(4, slider(18 + 32 * trm_k) == 4 && slider(18 + 32 * trm_k + 14) == 0 ? adr_off(trm_k, adr_ns + adr_ofs); trm_k += 1;); );
+      );
+    );
+
+    adr_len >= 3 && adr_st == 0xB0 && (adr_buf[1] == 120 || adr_buf[1] == 123) ? (
+      memset(adr_held, 0, 2048); adr_nheld = 0;
+      trm_k = 0; loop(4, slider(18 + 32 * trm_k) == 4 && slider(18 + 32 * trm_k + 14) == 0 ? adr_off(trm_k, adr_ns + adr_ofs); trm_k += 1;);
+    );
+    trm_k = 0; loop(4, slider(18 + 32 * trm_k) == 6 ? mi_ev(trm_k, adr_ns + adr_ofs, adr_st, adr_buf[1], adr_buf[2], adr_len); trm_k += 1;);
+    midisend_buf(adr_ofs, adr_buf, adr_len);
+  );
+);
+
+trm_k = 0;
+loop(4,
+  trm_base = 18 + 32 * trm_k;
+  slider(trm_base) == 4 && slider(trm_base + 14) == 2 ? (
+    adr_n = beats_of(slider(trm_base + 4));
+    adr_dp = samplesblock * tempo / 60 / srate / adr_n;
+    adr_p0 = (play_state & 1) ? beat_position / adr_n : adr_bph[trm_k];
+
+
+    (play_state & 1) && (!adr_wasplay || abs(adr_p0 - adr_bpe[trm_k]) > 0.000001) && adr_p0 - floor(adr_p0) < 0.0001 ?
+      adr_on(trm_k, adr_ns, 127);
+
+    adr_j = floor(adr_p0);
+    while (adr_j < adr_p0 + adr_dp) (
+      adr_j > adr_p0 ? adr_on(trm_k, adr_ns + floor((adr_j - adr_p0) / adr_dp * samplesblock), 127);
+      adr_j + adr_gl[trm_k] > adr_p0 && adr_j + adr_gl[trm_k] < adr_p0 + adr_dp ?
+        adr_off(trm_k, adr_ns + floor((adr_j + adr_gl[trm_k] - adr_p0) / adr_dp * samplesblock));
+      adr_j += 1;
+    );
+    adr_bpe[trm_k] = adr_p0 + adr_dp;
+    adr_bph[trm_k] = adr_p0 + adr_dp; adr_bph[trm_k] -= floor(adr_bph[trm_k]);
+  );
+  slider(trm_base) == 4 && slider(trm_base + 14) == 3 ? (
+    adr_m = slider(max(1, min(8, floor(slider(trm_base + 3) + 0.5))));
+    !adr_mg[trm_k] && adr_m >= 0.5 ? ( adr_mg[trm_k] = 1; adr_on(trm_k, adr_ns, 127); );
+    adr_mg[trm_k] && adr_m < 0.45 ? ( adr_mg[trm_k] = 0; adr_off(trm_k, adr_ns); );
+  );
+  trm_k += 1;
+);
+adr_wasplay = play_state & 1;
+slider17 = trm_b;
+slider146 = play_state & 1 ? play_position : -1;
+
+
+trm_k = 0;
+loop(4,
+  trm_base = 18 + 32 * trm_k;
+  trm_type = slider(trm_base); trm_shape = slider(trm_base + 1); trm_sync = slider(trm_base + 2);
+  trm_hz = slider(trm_base + 3); trm_beats = beats_of(slider(trm_base + 4)); trm_po = slider(trm_base + 5);
+  trm_smooth = slider(trm_base + 6);
+  trm_out = 0; trm_p = 0;
+  trm_type != stp_ty[trm_k] ? ( stp_ty[trm_k] = trm_type; lfx_off[trm_k] = lf2_of[trm_k] = 0; stp_li[trm_k] = -1; );
+  trm_type == 1 ? (
+    (trm_sync && (play_state & 1)) ? (
+      trm_p = beat_position / trm_beats; lf2_tc[trm_k] = trm_p;
+      trm_ph[trm_k] = trm_p - floor(trm_p);
+    ) : (
+      trm_rate = trm_sync ? tempo / 60 / trm_beats : trm_hz;
+      lf2_tc[trm_k] += trm_rate * samplesblock / srate;
+      trm_ph[trm_k] += trm_rate * samplesblock / srate;
+      trm_ph[trm_k] -= floor(trm_ph[trm_k]);
+    );
+    lfx_ask(trm_k);
+
+    lfx_hold = lfx_s(trm_k, 4) >= 0.5;
+    lfx_rt[trm_k] && !lfx_hold ? ( lfx_off[trm_k] = -trm_ph[trm_k]; lf2_of[trm_k] = -lf2_tc[trm_k]; trm_last[trm_k] = 2; );
+    lf2_rd(trm_k);
+    lfx_rt[trm_k] = 0;
+    lfx_hold ? lfx_off[trm_k] = lfx_hp[trm_k] - trm_ph[trm_k];
+    trm_p = trm_ph[trm_k] + lfx_off[trm_k] + trm_po; trm_p -= floor(trm_p);
+    !lfx_hold ? lfx_hp[trm_k] = trm_ph[trm_k] + lfx_off[trm_k];
+
+    lfx_n = floor(lfx_s(trm_k, 1) + 0.5);
+    lfx_q = lfx_n >= 2 ? floor(trm_p * lfx_n) / lfx_n : trm_p;
+    lfx_w2 = floor(lfx_s(trm_k, 6) + 0.5);
+
+    trm_p < trm_last[trm_k] ? ( lfx_gp[trm_k] = trm_rnd[trm_k]; trm_rnd[trm_k] = rand(1); );
+    lfx_w2 == 1 ? (trm_out = 1 - lfx_q) :
+    lfx_w2 == 2 ? (trm_out = lfx_gp[trm_k] + (trm_rnd[trm_k] - lfx_gp[trm_k]) * lfx_q * lfx_q * (3 - 2 * lfx_q)) : (
+      trm_shape == 0 ? (trm_out = 0.5 - 0.5 * cos(2 * $pi * lfx_q));
+      trm_shape == 1 ? (trm_out = lfx_q < lf2_wd ? lfx_q / lf2_wd : (1 - lfx_q) / (1 - lf2_wd));
+      trm_shape == 2 ? (trm_out = lfx_q);
+      trm_shape == 3 ? (trm_out = lfx_q < lf2_wd ? 1 : 0);
+      trm_shape == 4 ? (trm_out = trm_rnd[trm_k]);
+    );
+    trm_last[trm_k] = trm_p;
+    lfx_s(trm_k, 0) != 0 ? trm_out = adr_bend(trm_out, max(-1, min(1, lfx_s(trm_k, 0))));
+
+    lf2_sum > 0 ? (
+      lf2_q = (lf2_tc[trm_k] + lf2_of[trm_k] + trm_po) * lf2_r + lf2_ph; lf2_q -= floor(lf2_q);
+      trm_out = 0.5 + 0.5 * max(-1, min(1, lf2_mix(2 * trm_out - 1, lf2_wave(lf2_w, lf2_q), lf2_sum, lf2_am)));
+    );
+
+    lfx_jc[trm_k] -= samplesblock;
+    lfx_jc[trm_k] <= 0 ? ( lfx_jt[trm_k] = rand(1) - 0.5; lfx_jc[trm_k] += 0.01 * srate; lfx_jc[trm_k] < 0 ? lfx_jc[trm_k] = 0; );
+    trm_out += lfx_s(trm_k, 2) * lfx_jt[trm_k];
+    trm_out += lfx_s(trm_k, 3);
+
+    trm_out = 0.5 + (trm_out - 0.5) * fdl_dep(trm_k);
+    trm_out = max(0, min(1, trm_out));
+    lfx_hold && lfx_hw[trm_k] ? (trm_out = lfx_hv[trm_k]) : (
+      trm_smooth > 0 ? (
+        trm_sm[trm_k] += (trm_out - trm_sm[trm_k]) * (1 - trm_smooth * 0.98);
+        trm_out = trm_sm[trm_k];
+      );
+      lfx_hv[trm_k] = trm_out;
+    );
+    lfx_hw[trm_k] = lfx_hold;
+  );
+
+
+
+  trm_type == 3 ? (
+    trm_sn = max(1, min(64, floor(slider(trm_base + 11) + 0.5)));
+    stp_dr = floor(lfx_s(trm_k, 1) + 0.5); stp_dr > 3 ? stp_dr = 0;
+    stp_cy = stp_dr == 2 ? 2 * trm_sn : trm_sn;
+    (trm_sync && (play_state & 1)) ? (
+      trm_p = beat_position / trm_beats / stp_cy;
+      trm_ph[trm_k] = trm_p - floor(trm_p);
+    ) : (
+      trm_rate = trm_sync ? tempo / 60 / trm_beats : trm_hz;
+      trm_ph[trm_k] += trm_rate / stp_cy * samplesblock / srate;
+      trm_ph[trm_k] -= floor(trm_ph[trm_k]);
+    );
+    lfx_ask(trm_k);
+    lfx_rt[trm_k] ? ( lfx_off[trm_k] = -trm_ph[trm_k]; stp_li[trm_k] = -1; lfx_rt[trm_k] = 0; );
+
+    trm_p = trm_ph[trm_k] + lfx_off[trm_k] + trm_po * trm_sn / stp_cy; trm_p -= floor(trm_p);
+    stp_f = trm_p * stp_cy + 0.0000001;
+    trm_si = min(stp_cy - 1, floor(stp_f)); stp_f -= trm_si;
+    stp_dr == 1 ? trm_si = trm_sn - 1 - trm_si;
+    stp_dr == 2 && trm_si >= trm_sn ? trm_si = 2 * trm_sn - 1 - trm_si;
+    stp_dr == 3 ? (
+      stp_no = trm_sync && (play_state & 1) ? floor(beat_position / trm_beats + 0.0000001) : trm_si;
+      stp_no != stp_li[trm_k] ? (
+        stp_ri[trm_k] = min(trm_sn - 1, floor((trm_sync && (play_state & 1) ? rnd_hash(stp_no, 0, trm_k) : rand(1)) * trm_sn));
+        stp_li[trm_k] = stp_no;
+      );
+      trm_si = min(trm_sn - 1, stp_ri[trm_k]);
+    );
+    stp_dr > 0 ? trm_p = (trm_si + max(0, min(0.999, stp_f))) / trm_sn;
+    trm_out = stp_v(trm_k, trm_si);
+    trm_smooth > 0 ? (
+      trm_sm[trm_k] += (trm_out - trm_sm[trm_k]) * (1 - trm_smooth * 0.98);
+      trm_out = trm_sm[trm_k];
+    );
+  );
+
+
+
+  trm_fon[trm_k] = trm_type == 2;
+  trm_type == 2 ? (
+    trm_fa[trm_k] = exp(-1 / (max(0.1, slider(trm_base + 7)) * 0.001 * srate));
+    trm_fr[trm_k] = exp(-1 / (max(1, slider(trm_base + 8)) * 0.001 * srate));
+    trm_fin[trm_k] = slider(trm_base + 10) >= 0.5;
+    trm_db = 20 * log10(max(trm_env[trm_k], 0.0000001)) + slider(trm_base + 9);
+    trm_out = (trm_db + 48) / 48;
+
+
+    fdl_mx[trm_k] = fdl_mix(trm_k);
+    fdl_e = trm_k * 4096 + fdl_w[trm_k] % 4096;
+    fdl_t[fdl_e] = adr_ns + samplesblock; fdl_v[fdl_e] = trm_out; fdl_w[trm_k] += 1;
+    fdl_d = fdl_ms(trm_k) * 0.001 * srate;
+    fdl_d > 0 ? (
+      fdl_j = 0; fdl_f = 0;
+      fdl_o = fdl_v[trm_k * 4096 + (fdl_w[trm_k] - min(4096, fdl_w[trm_k])) % 4096];
+      while (fdl_j < 4096 && fdl_j < fdl_w[trm_k] && !fdl_f) (
+        fdl_e = trm_k * 4096 + (fdl_w[trm_k] - 1 - fdl_j) % 4096;
+        fdl_t[fdl_e] <= adr_ns + samplesblock - fdl_d ? (fdl_o = fdl_v[fdl_e]; fdl_f = 1);
+        fdl_j += 1;
+      );
+      trm_out = fdl_o;
+    );
+
+    floor(slider250 / (2 ^ trm_k)) % 2 ? trm_out = 1 - max(0, min(1, trm_out));
+    trm_p = 0;
+  );
+
+  trm_type == 4 ? (
+    trm_out = adr_at(trm_k, adr_ns + samplesblock) * adr_vf[trm_k];
+    trm_p = adr_phase(trm_k, adr_ns + samplesblock);
+  );
+
+
+
+
+
+
+  trm_type == 7 ? (
+    sh_b = 149 + 18 * trm_k; sh_md = floor(slider(sh_b) + 0.5);
+    sh_iv = trm_sync ? trm_beats * 60 / tempo : 1 / max(trm_hz, 0.01);
+    sh_md == 2 ? sh_p = max(0, min(1, slider(sh_b + 1))) :
+    sh_md == 1 ? (
+      sh_p = sh_t0[trm_k] < 0 ? 1 : min(1, (adr_ns + samplesblock - sh_t0[trm_k]) / (sh_iv * srate));
+
+      sh_xh = sh_hx(trm_k);
+      sh_hd[trm_k] && sh_xh > 0 ? (
+        (slider(trm_base + 14) == 1 ? sh_g[trm_k] : adr_nheld > 0) ? (
+          sh_p > sh_xh ? ( sh_p = sh_xh; sh_fz[trm_k] = 1; );
+        ) : (
+          sh_fz[trm_k] ? ( sh_t0[trm_k] = adr_ns + samplesblock - sh_xh * sh_iv * srate; sh_p = sh_xh; );
+          sh_hd[trm_k] = 0; sh_fz[trm_k] = 0;
+        );
+      );
+    ) : (
+      (trm_sync && (play_state & 1)) ? (
+        sh_q = (beat_position + samplesblock * tempo / 60 / srate) / trm_beats; sh_ph[trm_k] = sh_q - floor(sh_q);
+      ) : (
+        sh_ph[trm_k] += samplesblock / srate / sh_iv; sh_ph[trm_k] -= floor(sh_ph[trm_k]);
+      );
+      sh_p = sh_ph[trm_k] + trm_po; sh_p -= floor(sh_p);
+      sh_p < sh_lp[trm_k] - 0.5 ? sh_roll(trm_k);
+    );
+    sh_lp[trm_k] = sh_p;
+    trm_out = sh_val(trm_k, sh_p); trm_p = sh_p;
+
+    sh_vd = slider(221 + 7 * trm_k + 3);
+    sh_vd > 0 ? trm_out *= 1 - sh_vd + sh_vd * sh_vel[trm_k];
+    sh_vd < 0 ? trm_out *= 1 + sh_vd * sh_vel[trm_k];
+  );
+
+  trm_type == 6 ? (
+    mi_adv(trm_k, adr_ns + samplesblock);
+    trm_out = mi_y[trm_k];
+    trm_p = mi_src(trm_k) == 2 && slider(trm_base + 17) <= 0.001 ? mi_lcc[trm_k] / 128 : mi_in[trm_k];
+  );
+  trm_type == 5 ? (
+    rnd_tr(trm_k) == 0 ? (
+      rnd_iv = trm_sync ? trm_beats * 60 / tempo : 1 / max(trm_hz, 0.01);
+      rnd_dp = samplesblock / srate / rnd_iv;
+      rnd_sd = rnd_seed(trm_k);
+      play_state & 1 ? (
+
+        rnd_q = trm_sync ? (beat_position + samplesblock * tempo / 60 / srate) / trm_beats : (play_position + samplesblock / srate) * trm_hz;
+        rnd_i = floor(rnd_q); rnd_f = rnd_q - rnd_i;
+        slider(trm_base + 25) >= 0.5 ? (
+          rnd_a = rnd_hash(rnd_i - 1, rnd_sd, trm_k); rnd_b = rnd_hash(rnd_i, rnd_sd, trm_k);
+          rnd_wd[trm_k] ? rnd_x = rnd_f * rnd_f * (3 - 2 * rnd_f) : (
+            rnd_gs = min(1, rnd_glide(trm_k) / srate / rnd_iv);
+            rnd_x = rnd_gs > 0 ? min(1, rnd_f / rnd_gs) : 1;
+          );
+          trm_out = rnd_a + (rnd_b - rnd_a) * rnd_x;
+          rnd_from[trm_k] = rnd_to[trm_k] = trm_out; rnd_t0[trm_k] = adr_ns + samplesblock; rnd_len[trm_k] = 0;
+        ) : (
+
+
+
+          rnd_i != rnd_li[trm_k] || abs(rnd_q - rnd_dp - rnd_qe[trm_k]) > 0.0001 ? (
+            rnd_ts = adr_ns + samplesblock - rnd_f * rnd_iv * srate;
+            rnd_from[trm_k] = rnd_at(trm_k, max(adr_ns, rnd_ts)); rnd_to[trm_k] = rand(1); rnd_t0[trm_k] = rnd_ts;
+            rnd_len[trm_k] = rnd_wd[trm_k] ? rnd_iv * srate : min(rnd_iv * srate, rnd_glide(trm_k));
+          );
+          trm_out = rnd_at(trm_k, adr_ns + samplesblock);
+        );
+        rnd_li[trm_k] = rnd_i; rnd_qe[trm_k] = rnd_q; rnd_ph[trm_k] = rnd_f; trm_p = rnd_f;
+      ) : (
+
+        rnd_e = rnd_ph[trm_k] + rnd_dp;
+        rnd_j = 1;
+        while (rnd_j <= rnd_e) (
+          rnd_tc = adr_ns + floor((rnd_j - rnd_ph[trm_k]) / rnd_dp * samplesblock);
+          rnd_from[trm_k] = rnd_at(trm_k, rnd_tc); rnd_to[trm_k] = rand(1); rnd_t0[trm_k] = rnd_tc;
+          rnd_len[trm_k] = rnd_wd[trm_k] ? rnd_iv * srate : min(rnd_iv * srate, rnd_glide(trm_k));
+          rnd_j += 1;
+        );
+        rnd_ph[trm_k] = rnd_e - floor(rnd_e);
+        rnd_li[trm_k] = -1000000000;
+        trm_out = rnd_at(trm_k, adr_ns + samplesblock); trm_p = rnd_ph[trm_k];
+      );
+    ) : (
+      trm_out = rnd_at(trm_k, adr_ns + samplesblock); trm_p = 0;
+    );
+  );
+  trm_out != trm_out ? trm_out = 0;
+  trm_type != 8 ? (
+    slider(9 + trm_k) = max(0, min(1, trm_out));
+    slider(13 + trm_k) = trm_p;
+  );
+  trm_k += 1;
+);
+
+trm_k = 0;
+loop(4,
+  trm_base = 18 + 32 * trm_k;
+  slider(trm_base) == 8 ? (
+    mth_a = mth_in(floor(slider(trm_base + 16) * 12 + 0.5), trm_k);
+    mth_b = mth_in(floor(slider(trm_base + 17) * 12 + 0.5), trm_k);
+    mth_m = floor(slider(trm_base + 18) * 5 + 0.5); mth_c = slider(trm_base + 21) >= 0.5;
+    mth_c ? ( mth_a = 2 * mth_a - 1; mth_b = 2 * mth_b - 1; );
+    mth_a *= slider(trm_base + 19); mth_b *= slider(trm_base + 20);
+    trm_out = mth_m == 0 ? mth_a * mth_b : mth_m == 1 ? mth_a + mth_b : mth_m == 2 ? mth_a - mth_b :
+      mth_m == 3 ? min(mth_a, mth_b) : mth_m == 4 ? max(mth_a, mth_b) : (mth_a + mth_b) * 0.5;
+    mth_c ? trm_out = 0.5 + 0.5 * trm_out;
+    trm_out = max(0, min(1, trm_out));
+    trm_smooth = slider(trm_base + 6);
+    trm_smooth > 0 ? ( trm_sm[trm_k] += (trm_out - trm_sm[trm_k]) * (1 - trm_smooth * 0.98); trm_out = trm_sm[trm_k]; );
+    trm_out != trm_out ? trm_out = 0;
+    slider(9 + trm_k) = max(0, min(1, trm_out));
+    slider(13 + trm_k) = 0;
+  );
+  trm_k += 1;
+);
+
+
+
+
+slider147 >= 1 ? (
+  trm_xb = 100000 + (floor(slider148) * 64 + floor(slider147)) * 4096;
+  trm_xp = play_state & 1 ? play_position : -1;
+  trm_k = 0; loop(12, gmem[trm_xb + trm_k] = slider(1 + trm_k); trm_k += 1;);
+  gmem[trm_xb + 12] = trm_xp; gmem[trm_xb + 13] = trm_b;
+  trm_xp >= 0 ? (
+    trm_xe = trm_xb + 32 + 13 * (gmem[trm_xb + 16] % 256);
+    gmem[trm_xe] = trm_xp;
+    trm_k = 0; loop(12, gmem[trm_xe + 1 + trm_k] = slider(1 + trm_k); trm_k += 1;);
+    gmem[trm_xb + 16] += 1;
+  );
+);
+
+@sample
+spl0 = spl0; spl1 = spl1;
+
+
+trm_j = 0;
+loop(4,
+  adr_oon[trm_j] ? (
+    adr_x = adr_oin[trm_j] ? max(abs(spl2), abs(spl3)) : max(abs(spl0), abs(spl1));
+    adr_x != adr_x ? adr_x = 0;
+    adr_oenv[trm_j] = adr_x + (adr_oenv[trm_j] - adr_x) * (adr_x > adr_oenv[trm_j] ? adr_oa : adr_or);
+    adr_th = 10 ^ (slider(18 + 32 * trm_j + 15) / 20);
+    slider(18 + 32 * trm_j) == 7 ? (
+
+      !sh_g[trm_j] && adr_oenv[trm_j] > adr_th ? ( sh_g[trm_j] = 1; sh_ton[trm_j] = adr_ns + adr_si; sh_on(trm_j, adr_ns + adr_si, 1); );
+      sh_g[trm_j] && adr_oenv[trm_j] < adr_th * 0.5 && adr_ns + adr_si - sh_ton[trm_j] > 0.01 * srate ? sh_g[trm_j] = 0;
+    ) :
+    slider(18 + 32 * trm_j) == 1 || slider(18 + 32 * trm_j) == 3 ? (
+
+      !lfx_g[trm_j] && adr_oenv[trm_j] > adr_th ? ( lfx_g[trm_j] = 1; lfx_ton[trm_j] = adr_ns + adr_si; lfx_rt[trm_j] = 1; );
+      lfx_g[trm_j] && adr_oenv[trm_j] < adr_th * 0.5 && adr_ns + adr_si - lfx_ton[trm_j] > 0.01 * srate ? lfx_g[trm_j] = 0;
+    ) :
+    slider(18 + 32 * trm_j) == 5 ? (
+
+      !rnd_g[trm_j] && adr_oenv[trm_j] > adr_th ? ( rnd_g[trm_j] = 1; rnd_ton[trm_j] = adr_ns + adr_si; rnd_ev(trm_j, adr_ns + adr_si); );
+      rnd_g[trm_j] && adr_oenv[trm_j] < adr_th * 0.5 && adr_ns + adr_si - rnd_ton[trm_j] > 0.01 * srate ? rnd_g[trm_j] = 0;
+    ) : (
+      !adr_gate[trm_j] && adr_oenv[trm_j] > adr_th ? adr_on(trm_j, adr_ns + adr_si, 127);
+      adr_gate[trm_j] && adr_oenv[trm_j] < adr_th * 0.5 && adr_ns + adr_si - adr_ton[trm_j] > 0.01 * srate ? adr_off(trm_j, adr_ns + adr_si);
+    );
+  );
+  trm_j += 1;
+);
+adr_si += 1;
+
+trm_j = 0;
+loop(4,
+  trm_fon[trm_j] ? (
+
+    trm_x = trm_fin[trm_j] ? max(abs(spl2), abs(spl3)) * fdl_mx[trm_j] + max(abs(spl0), abs(spl1)) * (1 - fdl_mx[trm_j]) : max(abs(spl0), abs(spl1));
+    trm_x != trm_x ? trm_x = 0;
+    trm_c = trm_x > trm_env[trm_j] ? trm_fa[trm_j] : trm_fr[trm_j];
+    trm_env[trm_j] = trm_x + (trm_env[trm_j] - trm_x) * trm_c;
+  );
+  trm_j += 1;
+);

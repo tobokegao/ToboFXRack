@@ -1,0 +1,95 @@
+// Tobo FX Rack - Copyright (C) 2026 Tobokegao - AGPL-3.0 (see LICENSE and THIRD_PARTY_NOTICES.md)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+desc:Tobo Rack Guard (MODO BASS 2 re-pluck)
+slider1:0<0,1,1{Before (notes),After (silence)}>Role
+slider2:0<0,4095,1>Id
+options:gmem=tobo_rack
+in_pin:left
+in_pin:right
+out_pin:left
+out_pin:right
+
+@init
+ext_noinit = 1;
+tgd_base = 31000000 + floor(slider2 + 0.5) * 16;
+tgd_seen = gmem[tgd_base];
+tgd_win = 0; tgd_zc = 0; tgd_zh = 0; tgd_loud = 0; tgd_was = 0; tgd_req = 0;
+
+
+@slider
+tgd_base = 31000000 + floor(slider2 + 0.5) * 16;
+tgd_seen = gmem[tgd_base];
+
+@block
+tgd_role = slider1 >= 0.5;
+tgd_role == 0 ? (
+  gmem[tgd_base + 7] = -1;
+  while (midirecv(tgd_o, tgd_m1, tgd_m2, tgd_m3)) (
+    tgd_st = tgd_m1 & 0xF0; tgd_ch = tgd_m1 & 15;
+    tgd_st == 0x90 && tgd_m3 > 0 ? (
+      0[tgd_ch * 128 + tgd_m2] = tgd_m3;
+      gmem[tgd_base + 5] += 1; gmem[tgd_base + 7] = tgd_o;
+    ) : (tgd_st == 0x80 || tgd_st == 0x90) ? (
+      0[tgd_ch * 128 + tgd_m2] = 0;
+    ) : (tgd_st == 0xB0 && (tgd_m2 == 123 || tgd_m2 == 120)) ? (
+      tgd_i = 0; loop(128, 0[tgd_ch * 128 + tgd_i] = 0; tgd_i += 1;);
+    );
+    midisend(tgd_o, tgd_m1, tgd_m2, tgd_m3);
+  );
+  tgd_n = 0; tgd_i = 0;
+  loop(2048, 0[tgd_i] > 0 ? tgd_n += 1; tgd_i += 1;);
+  gmem[tgd_base + 1] = tgd_n;
+  gmem[tgd_base] != tgd_seen ? (
+    tgd_seen = gmem[tgd_base];
+    tgd_i = 0;
+    loop(2048,
+      0[tgd_i] > 0 ? (midisend(0, 0x90 | (floor(tgd_i / 128)), tgd_i % 128, 0[tgd_i]); gmem[tgd_base + 3] += 1;);
+      tgd_i += 1;
+    );
+  );
+) : (
+  gmem[tgd_base + 2] > 0 ? (gmem[tgd_base + 2] = 0; tgd_win = floor(srate * 1.5); tgd_zc = 0; tgd_req = 0;);
+  tgd_non = gmem[tgd_base + 7]; tgd_held = gmem[tgd_base + 1]; tgd_k = 0;
+);
+
+@sample
+tgd_role == 1 ? (
+  tgd_a = max(abs(spl0), abs(spl1));
+  tgd_k == tgd_non ? (tgd_zh = 0);
+  tgd_win > 0 ? (
+    tgd_win -= 1;
+    tgd_a < 0.000001 ? (
+      tgd_zc == 0 ? (tgd_was = tgd_loud > 0; tgd_req = 0;);
+      tgd_zc += 1;
+      tgd_held > 0 ? (tgd_zh += 1) : (tgd_zh = 0);
+      tgd_zc >= 32 && tgd_zh >= 128 && tgd_was && !tgd_req ? (
+        tgd_req = 1;
+        gmem[tgd_base] += 1; gmem[tgd_base + 4] += 1;
+        gmem[tgd_base + 6] = play_position;
+      );
+    ) : (
+      tgd_zc = 0; tgd_zh = 0;
+    );
+  );
+
+  tgd_a > 0.0001 ? (
+    tgd_loud = floor(srate * 0.01);
+  ) : (
+    tgd_loud > 0 ? tgd_loud -= 1;
+  );
+  tgd_k += 1;
+);

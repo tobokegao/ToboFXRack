@@ -1,0 +1,60 @@
+desc:Tobo FX Rack OTT band levels (three bands' loudness; passes the sound through untouched)
+// Tobo FX Rack - Copyright (C) 2026 Tobokegao - AGPL-3.0 (see LICENSE and THIRD_PARTY_NOTICES.md)
+
+
+
+
+options:gmem=tobo_rack
+in_pin:left
+in_pin:right
+out_pin:left
+out_pin:right
+
+@init
+ext_noinit = 1; ext_tail_size = -2;
+tob_st = 0;
+tob_dn = 0.000000000000001;
+!tob_on ? ( tob_on = 1; tob_b = 0; tob_i = 0; loop(64, tob_st[tob_i] = 0; tob_i += 1; ); tob_e0 = tob_e1 = tob_e2 = 0; );
+
+function tob_set(f) instance(l0 l1 h0 h1 a1 a2) local(w c al n) (
+  w = 2 * $pi * f / srate; c = cos(w); al = sin(w) * sqrt(0.5); n = 1 / (1 + al);
+  l0 = (1 - c) * 0.5 * n; l1 = (1 - c) * n; h0 = (1 + c) * 0.5 * n; h1 = -(1 + c) * n; a1 = -2 * c * n; a2 = (1 - al) * n;
+);
+function tob_bq(k x c0 c1 d1 d2) local(p y) (
+  p = tob_st + k * 4;
+  y = c0 * x + c1 * p[0] + c0 * p[1] - d1 * p[2] - d2 * p[3];
+  p[1] = p[0]; p[0] = x; p[3] = p[2]; p[2] = y; y
+);
+function tob_lp4(k x) instance(l0 l1 a1 a2) ( tob_bq(k + 1, tob_bq(k, x, l0, l1, a1, a2), l0, l1, a1, a2) );
+function tob_hp4(k x) instance(h0 h1 a1 a2) ( tob_bq(k + 1, tob_bq(k, x, h0, h1, a1, a2), h0, h1, a1, a2) );
+function tob_db(e) ( e > 0.000000000000001 ? log(e) * 4.342944819 : -150 );
+tob_lo.tob_set(88); tob_hi.tob_set(2500);
+tob_k = 1 - exp(-1 / (0.025 * srate));
+
+@block
+tob_now = time_precise();
+tob_b > 0 ? ( gmem[tob_b + 4] != tob_me ? tob_b = 0; );
+tob_b <= 0 ? (
+  tob_i = 0;
+  while (tob_i < 64 && tob_b <= 0) (
+    tob_c = 33080000 + tob_i * 16;
+    tob_now - gmem[tob_c] > 2 || gmem[tob_c] > tob_now + 1 ? ( tob_b = tob_c; tob_me = tob_now * 1000 + tob_i; );
+    tob_i += 1;
+  );
+  tob_b > 0 ? ( gmem[tob_b + 4] = tob_me; );
+);
+tob_b > 0 ? (
+  gmem[tob_b + 1] = get_host_placement(tob_p, tob_f); gmem[tob_b + 2] = tob_p; gmem[tob_b + 3] = tob_f;
+  gmem[tob_b + 5] = tob_db(tob_e0); gmem[tob_b + 6] = tob_db(tob_e1); gmem[tob_b + 7] = tob_db(tob_e2);
+  gmem[tob_b] = tob_now;
+);
+
+@sample
+tob_x = spl0 + tob_dn; tob_y = spl1 + tob_dn;
+tob_a = tob_lo.tob_lp4(0, tob_x); tob_c1 = tob_lo.tob_lp4(2, tob_y);
+tob_e0 += tob_k * ((tob_a * tob_a + tob_c1 * tob_c1) * 0.5 - tob_e0);
+tob_x = tob_lo.tob_hp4(4, tob_x); tob_y = tob_lo.tob_hp4(6, tob_y);
+tob_a = tob_hi.tob_lp4(8, tob_x); tob_c1 = tob_hi.tob_lp4(10, tob_y);
+tob_e1 += tob_k * ((tob_a * tob_a + tob_c1 * tob_c1) * 0.5 - tob_e1);
+tob_a = tob_hi.tob_hp4(12, tob_x); tob_c1 = tob_hi.tob_hp4(14, tob_y);
+tob_e2 += tob_k * ((tob_a * tob_a + tob_c1 * tob_c1) * 0.5 - tob_e2);

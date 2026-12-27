@@ -1,0 +1,82 @@
+desc:Tobo FX Rack low spectrum (2 .. 250 Hz; passes the sound through untouched)
+// Tobo FX Rack - Copyright (C) 2026 Tobokegao - AGPL-3.0 (see LICENSE and THIRD_PARTY_NOTICES.md)
+
+
+
+
+
+
+
+
+
+
+
+
+
+slider1:0<0,512,1>-Id
+slider2:0<0,1,1{In,Out}>-Role
+options:gmem=tobo_rack
+in_pin:left
+in_pin:right
+out_pin:left
+out_pin:right
+
+@init
+tls_n = 512;
+tls_ring = 0;
+tls_win = 1024;
+tls_pw = 2048;
+tls_fb = 65536;
+tls_i = 0;
+loop(tls_n, tls_win[tls_i] = 0.5 - 0.5 * cos(2 * $pi * tls_i / tls_n); tls_i += 1);
+tls_i = 0;
+loop(256, tls_pw[tls_i] = -200; tls_i += 1);
+tls_d = max(1, floor(srate / 1000 + 0.5));
+tls_fs = srate / tls_d;
+
+function tls_lp(q) local(w, c, s, al, a0) (
+  w = 2 * $pi * 300 / srate; c = cos(w); s = sin(w); al = s / (2 * q); a0 = 1 + al;
+  this.b0 = (1 - c) / 2 / a0; this.b1 = (1 - c) / a0; this.b2 = this.b0;
+  this.a1 = -2 * c / a0; this.a2 = (1 - al) / a0;
+);
+function tls_run(x) local(y) (
+  y = this.b0 * x + this.b1 * this.x1 + this.b2 * this.x2 - this.a1 * this.y1 - this.a2 * this.y2;
+  this.x2 = this.x1; this.x1 = x; this.y2 = this.y1; this.y1 = y;
+  y;
+);
+tls_f1.tls_lp(0.5412); tls_f2.tls_lp(1.3066);
+tls_c = 0; tls_pos = 0; tls_hop = 0;
+tls_scale = 20 * log10(4 / tls_n);
+
+@sample
+tls_y = tls_f2.tls_run(tls_f1.tls_run((spl0 + spl1) * 0.5));
+tls_c += 1;
+tls_c >= tls_d ? (
+  tls_c = 0;
+  tls_ring[tls_pos] = tls_y;
+  tls_pos = (tls_pos + 1) % tls_n;
+  tls_hop += 1;
+  tls_hop >= 25 && slider1 >= 1 ? (
+    tls_hop = 0;
+    tls_i = 0;
+    loop(tls_n,
+      tls_fb[2 * tls_i] = tls_ring[(tls_pos + tls_i) % tls_n] * tls_win[tls_i];
+      tls_fb[2 * tls_i + 1] = 0;
+      tls_i += 1;
+    );
+    fft(tls_fb, tls_n);
+    fft_permute(tls_fb, tls_n);
+    tls_base = 30000000 + floor(slider1 + 0.5) * 1000;
+    tls_r = floor(slider2 + 0.5);
+    tls_i = 0;
+    loop(256,
+      tls_p = tls_fb[2 * tls_i] * tls_fb[2 * tls_i] + tls_fb[2 * tls_i + 1] * tls_fb[2 * tls_i + 1];
+      tls_p = 10 * log10(tls_p + 0.00000000000000000001) + tls_scale;
+      tls_pw[tls_i] = max(tls_p, max(-200, tls_pw[tls_i] - 1));
+      gmem[tls_base + tls_r * 400 + tls_i] = tls_pw[tls_i];
+      tls_i += 1;
+    );
+    gmem[tls_base + 800 + tls_r] = tls_fs / tls_n;
+    gmem[tls_base + 802 + tls_r] += 1;
+  );
+);

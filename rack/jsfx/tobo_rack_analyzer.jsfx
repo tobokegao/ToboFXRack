@@ -1,0 +1,332 @@
+desc:Tobo FX Rack analyzer (spectrum for the EQ graph; passes the sound through untouched)
+// Tobo FX Rack - Copyright (C) 2026 Tobokegao - AGPL-3.0 (see LICENSE and THIRD_PARTY_NOTICES.md)
+
+
+
+
+
+
+
+
+
+
+
+slider1:-150<-150,24,0.01>-Band 1
+slider2:-150<-150,24,0.01>-Band 2
+slider3:-150<-150,24,0.01>-Band 3
+slider4:-150<-150,24,0.01>-Band 4
+slider5:-150<-150,24,0.01>-Band 5
+slider6:-150<-150,24,0.01>-Band 6
+slider7:-150<-150,24,0.01>-Band 7
+slider8:-150<-150,24,0.01>-Band 8
+slider9:-150<-150,24,0.01>-Band 9
+slider10:-150<-150,24,0.01>-Band 10
+slider11:-150<-150,24,0.01>-Band 11
+slider12:-150<-150,24,0.01>-Band 12
+slider13:-150<-150,24,0.01>-Band 13
+slider14:-150<-150,24,0.01>-Band 14
+slider15:-150<-150,24,0.01>-Band 15
+slider16:-150<-150,24,0.01>-Band 16
+slider17:-150<-150,24,0.01>-Band 17
+slider18:-150<-150,24,0.01>-Band 18
+slider19:-150<-150,24,0.01>-Band 19
+slider20:-150<-150,24,0.01>-Band 20
+slider21:-150<-150,24,0.01>-Band 21
+slider22:-150<-150,24,0.01>-Band 22
+slider23:-150<-150,24,0.01>-Band 23
+slider24:-150<-150,24,0.01>-Band 24
+slider25:-150<-150,24,0.01>-Band 25
+slider26:-150<-150,24,0.01>-Band 26
+slider27:-150<-150,24,0.01>-Band 27
+slider28:-150<-150,24,0.01>-Band 28
+slider29:-150<-150,24,0.01>-Band 29
+slider30:-150<-150,24,0.01>-Band 30
+slider31:-150<-150,24,0.01>-Band 31
+slider32:-150<-150,24,0.01>-Band 32
+slider33:-150<-150,24,0.01>-Band 33
+slider34:-150<-150,24,0.01>-Band 34
+slider35:-150<-150,24,0.01>-Band 35
+slider36:-150<-150,24,0.01>-Band 36
+slider37:-150<-150,24,0.01>-Band 37
+slider38:-150<-150,24,0.01>-Band 38
+slider39:-150<-150,24,0.01>-Band 39
+slider40:-150<-150,24,0.01>-Band 40
+slider41:-150<-150,24,0.01>-Band 41
+slider42:-150<-150,24,0.01>-Band 42
+slider43:-150<-150,24,0.01>-Band 43
+slider44:-150<-150,24,0.01>-Band 44
+slider45:-150<-150,24,0.01>-Band 45
+slider46:-150<-150,24,0.01>-Band 46
+slider47:-150<-150,24,0.01>-Band 47
+slider48:-150<-150,24,0.01>-Band 48
+slider49:-150<-150,24,0.01>-Band 49
+slider50:-150<-150,24,0.01>-Band 50
+slider51:-150<-150,24,0.01>-Band 51
+slider52:-150<-150,24,0.01>-Band 52
+slider53:-150<-150,24,0.01>-Band 53
+slider54:-150<-150,24,0.01>-Band 54
+slider55:-150<-150,24,0.01>-Band 55
+slider56:-150<-150,24,0.01>-Band 56
+slider57:-150<-150,24,0.01>-Band 57
+slider58:-150<-150,24,0.01>-Band 58
+slider59:-150<-150,24,0.01>-Band 59
+slider60:-150<-150,24,0.01>-Band 60
+slider61:-150<-150,24,0.01>-Band 61
+slider62:-150<-150,24,0.01>-Band 62
+slider63:-150<-150,24,0.01>-Band 63
+slider64:-150<-150,24,0.01>-Band 64
+slider65:-150<-150,24,0.01>-Band 65
+slider66:-150<-150,24,0.01>-Band 66
+slider67:-150<-150,24,0.01>-Band 67
+slider68:-150<-150,24,0.01>-Band 68
+slider69:-150<-150,24,0.01>-Band 69
+slider70:-150<-150,24,0.01>-Band 70
+slider71:-150<-150,24,0.01>-Band 71
+slider72:-150<-150,24,0.01>-Band 72
+slider73:-150<-150,24,0.01>-Band 73
+slider74:-150<-150,24,0.01>-Band 74
+slider75:-150<-150,24,0.01>-Band 75
+slider76:-150<-150,24,0.01>-Band 76
+slider77:-150<-150,24,0.01>-Band 77
+slider78:-150<-150,24,0.01>-Band 78
+slider79:-150<-150,24,0.01>-Band 79
+slider80:-150<-150,24,0.01>-Band 80
+slider81:-150<-150,24,0.01>-Band 81
+slider82:-150<-150,24,0.01>-Band 82
+slider83:-150<-150,24,0.01>-Band 83
+slider84:-150<-150,24,0.01>-Band 84
+slider85:-150<-150,24,0.01>-Band 85
+slider86:-150<-150,24,0.01>-Band 86
+slider87:-150<-150,24,0.01>-Band 87
+slider88:-150<-150,24,0.01>-Band 88
+slider89:-150<-150,24,0.01>-Band 89
+slider90:-150<-150,24,0.01>-Band 90
+slider91:-150<-150,24,0.01>-Band 91
+slider92:-150<-150,24,0.01>-Band 92
+slider93:-150<-150,24,0.01>-Band 93
+slider94:-150<-150,24,0.01>-Band 94
+slider95:-150<-150,24,0.01>-Band 95
+slider96:-150<-150,24,0.01>-Band 96
+slider97:-1<-1,100000,0.0001>-Processing position
+slider98:0<0,1000000,1>-Blocks
+slider99:0<0,65536,1>-Delay (samples)
+slider101:-150<-150,24,0.01>-Power 1
+slider102:-150<-150,24,0.01>-Power 2
+slider103:-150<-150,24,0.01>-Power 3
+slider104:-150<-150,24,0.01>-Power 4
+slider105:-150<-150,24,0.01>-Power 5
+slider106:-150<-150,24,0.01>-Power 6
+slider107:-150<-150,24,0.01>-Power 7
+slider108:-150<-150,24,0.01>-Power 8
+slider109:-150<-150,24,0.01>-Power 9
+slider110:-150<-150,24,0.01>-Power 10
+slider111:-150<-150,24,0.01>-Power 11
+slider112:-150<-150,24,0.01>-Power 12
+slider113:-150<-150,24,0.01>-Power 13
+slider114:-150<-150,24,0.01>-Power 14
+slider115:-150<-150,24,0.01>-Power 15
+slider116:-150<-150,24,0.01>-Power 16
+slider117:-150<-150,24,0.01>-Power 17
+slider118:-150<-150,24,0.01>-Power 18
+slider119:-150<-150,24,0.01>-Power 19
+slider120:-150<-150,24,0.01>-Power 20
+slider121:-150<-150,24,0.01>-Power 21
+slider122:-150<-150,24,0.01>-Power 22
+slider123:-150<-150,24,0.01>-Power 23
+slider124:-150<-150,24,0.01>-Power 24
+slider125:-150<-150,24,0.01>-Power 25
+slider126:-150<-150,24,0.01>-Power 26
+slider127:-150<-150,24,0.01>-Power 27
+slider128:-150<-150,24,0.01>-Power 28
+slider129:-150<-150,24,0.01>-Power 29
+slider130:-150<-150,24,0.01>-Power 30
+slider131:-150<-150,24,0.01>-Power 31
+slider132:-150<-150,24,0.01>-Power 32
+slider133:-150<-150,24,0.01>-Power 33
+slider134:-150<-150,24,0.01>-Power 34
+slider135:-150<-150,24,0.01>-Power 35
+slider136:-150<-150,24,0.01>-Power 36
+slider137:-150<-150,24,0.01>-Power 37
+slider138:-150<-150,24,0.01>-Power 38
+slider139:-150<-150,24,0.01>-Power 39
+slider140:-150<-150,24,0.01>-Power 40
+slider141:-150<-150,24,0.01>-Power 41
+slider142:-150<-150,24,0.01>-Power 42
+slider143:-150<-150,24,0.01>-Power 43
+slider144:-150<-150,24,0.01>-Power 44
+slider145:-150<-150,24,0.01>-Power 45
+slider146:-150<-150,24,0.01>-Power 46
+slider147:-150<-150,24,0.01>-Power 47
+slider148:-150<-150,24,0.01>-Power 48
+slider149:-150<-150,24,0.01>-Power 49
+slider150:-150<-150,24,0.01>-Power 50
+slider151:-150<-150,24,0.01>-Power 51
+slider152:-150<-150,24,0.01>-Power 52
+slider153:-150<-150,24,0.01>-Power 53
+slider154:-150<-150,24,0.01>-Power 54
+slider155:-150<-150,24,0.01>-Power 55
+slider156:-150<-150,24,0.01>-Power 56
+slider157:-150<-150,24,0.01>-Power 57
+slider158:-150<-150,24,0.01>-Power 58
+slider159:-150<-150,24,0.01>-Power 59
+slider160:-150<-150,24,0.01>-Power 60
+slider161:-150<-150,24,0.01>-Power 61
+slider162:-150<-150,24,0.01>-Power 62
+slider163:-150<-150,24,0.01>-Power 63
+slider164:-150<-150,24,0.01>-Power 64
+slider165:-150<-150,24,0.01>-Power 65
+slider166:-150<-150,24,0.01>-Power 66
+slider167:-150<-150,24,0.01>-Power 67
+slider168:-150<-150,24,0.01>-Power 68
+slider169:-150<-150,24,0.01>-Power 69
+slider170:-150<-150,24,0.01>-Power 70
+slider171:-150<-150,24,0.01>-Power 71
+slider172:-150<-150,24,0.01>-Power 72
+slider173:-150<-150,24,0.01>-Power 73
+slider174:-150<-150,24,0.01>-Power 74
+slider175:-150<-150,24,0.01>-Power 75
+slider176:-150<-150,24,0.01>-Power 76
+slider177:-150<-150,24,0.01>-Power 77
+slider178:-150<-150,24,0.01>-Power 78
+slider179:-150<-150,24,0.01>-Power 79
+slider180:-150<-150,24,0.01>-Power 80
+slider181:-150<-150,24,0.01>-Power 81
+slider182:-150<-150,24,0.01>-Power 82
+slider183:-150<-150,24,0.01>-Power 83
+slider184:-150<-150,24,0.01>-Power 84
+slider185:-150<-150,24,0.01>-Power 85
+slider186:-150<-150,24,0.01>-Power 86
+slider187:-150<-150,24,0.01>-Power 87
+slider188:-150<-150,24,0.01>-Power 88
+slider189:-150<-150,24,0.01>-Power 89
+slider190:-150<-150,24,0.01>-Power 90
+slider191:-150<-150,24,0.01>-Power 91
+slider192:-150<-150,24,0.01>-Power 92
+slider193:-150<-150,24,0.01>-Power 93
+slider194:-150<-150,24,0.01>-Power 94
+slider195:-150<-150,24,0.01>-Power 95
+slider196:-150<-150,24,0.01>-Power 96
+
+in_pin:left
+in_pin:right
+out_pin:left
+out_pin:right
+
+@init
+ext_noinit = 1;
+tra_n = 4096;
+tra_hop = 1024;
+tra_nb = 96;
+
+tra_fft = 0;
+tra_ring = 2 * tra_n;
+tra_win = 3 * tra_n;
+tra_lev = 4 * tra_n;
+tra_dbm = 4 * tra_n + 128;
+tra_pkb = 4 * tra_n + 128 + tra_n / 2 + 8;
+tra_i = 0;
+loop(tra_n, tra_win[tra_i] = 0.5 - 0.5 * cos(2 * $pi * tra_i / tra_n); tra_i += 1;);
+tra_i = 0;
+loop(tra_nb, tra_lev[tra_i] = -150; tra_i += 1;);
+tra_pos = 0;
+tra_cnt = 0;
+tra_blk = 0;
+tra_pwm = 4 * tra_n + 4096;
+tra_pwb = 4 * tra_n + 8192;
+tra_dln = 65536;
+tra_dlb = 32768;
+tra_dpos = 0;
+tra_i = 0;
+loop(tra_dln, tra_dlb[tra_i] = 0; tra_i += 1;);
+tra_i = 0;
+loop(tra_nb, tra_pwb[tra_i] = 0; tra_i += 1;);
+
+@block
+tra_blk = (tra_blk + 1) % 1000000;
+slider98 = tra_blk;
+slider97 = play_state & 1 ? play_position : -1;
+
+
+tra_fk = exp(-samplesblock / srate / 0.1);
+tra_j = 0;
+loop(tra_nb, tra_lev[tra_j] = max(-150, -110 + (tra_lev[tra_j] + 110) * tra_fk); tra_j += 1;);
+
+@sample
+tra_x = (spl0 + spl1) * 0.5;
+tra_x != tra_x ? tra_x = 0;
+
+tra_dlb[tra_dpos] = tra_x;
+tra_x = tra_dlb[(tra_dpos - max(0, min(tra_dln - 1, floor(slider99))) + tra_dln) % tra_dln];
+tra_dpos = (tra_dpos + 1) % tra_dln;
+tra_ring[tra_pos] = tra_x;
+tra_pos = (tra_pos + 1) % tra_n;
+tra_cnt += 1;
+tra_cnt >= tra_hop ? (
+  tra_cnt = 0;
+
+  tra_k = 0;
+  loop(tra_n,
+    tra_fft[2 * tra_k] = tra_ring[(tra_pos + tra_k) % tra_n] * tra_win[tra_k];
+    tra_fft[2 * tra_k + 1] = 0;
+    tra_k += 1;
+  );
+  fft(tra_fft, tra_n);
+  fft_permute(tra_fft, tra_n);
+
+  tra_k = 0;
+  loop(tra_n / 2 + 1,
+    tra_m = sqrt(sqr(tra_fft[2 * tra_k]) + sqr(tra_fft[2 * tra_k + 1])) * 4 / tra_n;
+    tra_dbm[tra_k] = tra_m > 0.00000001 ? 20 * log10(tra_m) : -160;
+    tra_pwm[tra_k] = tra_m * tra_m;
+    tra_k += 1;
+  );
+
+  tra_b = 0;
+  loop(tra_nb, tra_pkb[tra_b] = -160; tra_b += 1;);
+  tra_k = 1;
+  loop(tra_n / 2 - 2,
+    tra_pa = tra_dbm[tra_k - 1]; tra_pb = tra_dbm[tra_k]; tra_pc = tra_dbm[tra_k + 1];
+    tra_pb >= tra_pa && tra_pb > tra_pc ? (
+      tra_den = tra_pa - 2 * tra_pb + tra_pc;
+      tra_p = tra_den < 0 ? 0.5 * (tra_pa - tra_pc) / tra_den : 0;
+      tra_ptop = tra_pb - 0.25 * (tra_pa - tra_pc) * tra_p;
+      tra_pf = (tra_k + tra_p) * srate / tra_n;
+      tra_pf > 10 ? (
+        tra_pi = floor(tra_nb * log(tra_pf / 10) / log(3000));
+        tra_pi >= 0 && tra_pi < tra_nb ? tra_pkb[tra_pi] = max(tra_pkb[tra_pi], tra_ptop);
+      );
+    );
+    tra_k += 1;
+  );
+
+  tra_b = 0;
+  loop(tra_nb,
+    tra_f0 = 10 * 3000 ^ (tra_b / tra_nb);
+    tra_f1 = 10 * 3000 ^ ((tra_b + 1) / tra_nb);
+    tra_k0 = tra_f0 * tra_n / srate;
+    tra_k1 = tra_f1 * tra_n / srate;
+    tra_db = -160;
+
+
+    tra_kc = sqrt(tra_k0 * tra_k1);
+    tra_ka = max(0, min(floor(tra_k0) + 1, floor(tra_kc) - 1));
+    tra_kb = min(tra_n / 2, max(floor(tra_k1), floor(tra_kc) + 2));
+    tra_k = tra_ka;
+    tra_ps = 0;
+    while (tra_k <= tra_kb) (
+      tra_db = max(tra_db, tra_dbm[tra_k]);
+      tra_ps += tra_pwm[tra_k];
+      tra_k += 1;
+    );
+    tra_ps /= max(1, tra_kb - tra_ka + 1);
+    tra_pwb[tra_b] += (tra_ps - tra_pwb[tra_b]) * (1 - exp(-tra_hop / srate / 0.06));
+    tra_db = max(tra_db, tra_pkb[tra_b]);
+    tra_lev[tra_b] = max(tra_lev[tra_b], max(-150, tra_db));
+    tra_b += 1;
+  );
+  tra_j = 0;
+  loop(tra_nb, slider(tra_j + 1) = tra_lev[tra_j]; tra_j += 1;);
+  tra_j = 0;
+  loop(tra_nb, slider(tra_j + 101) = tra_pwb[tra_j] > 0.000000000000001 ? max(-150, 10 * log10(tra_pwb[tra_j])) : -150; tra_j += 1;);
+);
+spl0 = spl0; spl1 = spl1;

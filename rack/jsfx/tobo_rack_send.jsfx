@@ -1,0 +1,42 @@
+desc:Tobo FX Rack link sender (macro and modulator values to other tracks as a steady level on spare channels)
+// Tobo FX Rack - Copyright (C) 2026 Tobokegao - AGPL-3.0 (see LICENSE and THIRD_PARTY_NOTICES.md)
+
+
+
+options:gmem=tobo_rack
+slider1:0<0,63,1>-Link id
+slider2:0<0,12,1>-Slot 1 output
+slider3:0<0,12,1>-Slot 2 output
+slider4:0<0,12,1>-Slot 3 output
+slider5:0<0,12,1>-Slot 4 output
+slider6:0<0,12,1>-Slot 5 output
+slider7:0<0,12,1>-Slot 6 output
+slider8:0<0,12,1>-Slot 7 output
+slider9:0<0,12,1>-Slot 8 output
+slider10:0<0,63,1>-Slot 1 channel
+slider11:0<0,63,1>-Slot 2 channel
+slider12:0<0,63,1>-Slot 3 channel
+slider13:0<0,63,1>-Slot 4 channel
+slider14:0<0,63,1>-Slot 5 channel
+slider15:0<0,63,1>-Slot 6 channel
+slider16:0<0,63,1>-Slot 7 channel
+slider17:0<0,63,1>-Slot 8 channel
+slider18:0<0,15,1>-Project slot
+@init
+ext_noinit = 1;
+tsd_v = 0;
+@block
+tsd_b = 100000 + (floor(slider18) * 64 + floor(slider1)) * 4096;
+tsd_k = 0;
+loop(8,
+  tsd_o = floor(slider(2 + tsd_k));
+  tsd_v[tsd_k] = tsd_o >= 1 && slider1 >= 1 ? gmem[tsd_b + tsd_o - 1] : 0;
+  tsd_k += 1;
+);
+@sample
+tsd_k = 0;
+loop(8,
+  tsd_c = floor(slider(10 + tsd_k));
+  floor(slider(2 + tsd_k)) >= 1 && tsd_c >= 2 && tsd_c < num_ch ? spl(tsd_c) = tsd_v[tsd_k];
+  tsd_k += 1;
+);

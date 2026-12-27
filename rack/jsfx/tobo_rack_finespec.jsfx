@@ -1,0 +1,57 @@
+desc:Tobo FX Rack fine spectrum (512 points, 20 Hz .. 20 kHz; passes the sound through untouched)
+// Tobo FX Rack - Copyright (C) 2026 Tobokegao - AGPL-3.0 (see LICENSE and THIRD_PARTY_NOTICES.md)
+
+
+
+
+
+slider1:4096<1024,32768,1>-FFT size
+slider2:0<0,65536,1>-Delay (samples; the one before a plug-in waits as long as that plug-in does)
+options:gmem=tobo_rack
+in_pin:left
+in_pin:right
+out_pin:left
+out_pin:right
+
+@init
+ext_noinit = 1; ext_tail_size = -2;
+ring = 0;
+win = 131072;
+buf = 196608;
+held = 262144;
+!tfs_on ? ( tfs_on = 1; i = 0; loop(512, held[i] = -150; i += 1; ); );
+
+@slider
+nf = max(1024, min(32768, slider1)); nf = 2 ^ floor(log(nf) / log(2) + 0.5);
+nf != nw ? ( nw = nf; i = 0; loop(nf, win[i] = 0.5 - 0.5 * cos(2 * $pi * i / nf); i += 1; ); );
+late = max(0, min(65536, floor(slider2 + 0.5)));
+
+@block
+now = time_precise();
+b > 0 ? ( gmem[b + 4] != me ? b = 0; );
+b <= 0 ? (
+  i = 0; while (i < 47 && b <= 0) ( c = 32524400 + i * 540; now - gmem[c] > 2 || gmem[c] > now + 1 ? ( b = c; me = now * 1000 + i; ); i += 1; );
+  b > 0 ? ( i = 0; loop(540, gmem[b + i] = i < 8 ? 0 : -150; i += 1; ); gmem[b + 4] = me; );
+);
+b > 0 ? ( gmem[b + 1] = get_host_placement(p, f); gmem[b + 2] = p; gmem[b + 3] = f; gmem[b] = now; );
+(cnt += samplesblock) >= srate * (nf > 8192 ? 0.06 : 0.03) && b > 0 ? (
+  fall = 60 * cnt / srate; cnt = 0;
+  j = (w - late - nf) & 131071; i = 0;
+  loop(nf, buf[i * 2] = ring[j] * win[i]; buf[i * 2 + 1] = 0; j = (j + 1) & 131071; i += 1; );
+  fft(buf, nf); fft_permute(buf, nf);
+  i = 0; hz = srate / nf; sc = 4 / nf; top = nf / 2 - 1;
+  loop(nf / 2, x = buf[i * 2]; y = buf[i * 2 + 1]; buf[i] = sqrt(x * x + y * y) * sc; i += 1; );
+  i = 0; step = exp(log(1000) / 511); fq = 20;
+  loop(512,
+    lo = fq / sqrt(step) / hz; hi = fq * sqrt(step) / hz;
+    hi - lo < 1 ? ( k = min(top - 1, floor(fq / hz)); m = fq / hz - k; m = m > 1 ? 0 : buf[k] + (buf[k + 1] - buf[k]) * m; )
+    : ( m = 0; k = max(0, ceil(lo)); while (k <= hi && k <= top) ( m = max(m, buf[k]); k += 1; ); );
+    m = m > 0.00000003 ? log(m) * 8.685889638 : -150;
+    held[i] = max(m, held[i] - fall); gmem[b + 8 + i] = held[i];
+    fq *= step; i += 1;
+  );
+  gmem[b + 5] += 1;
+);
+
+@sample
+ring[w] = (spl0 + spl1) * 0.5; w = (w + 1) & 131071;

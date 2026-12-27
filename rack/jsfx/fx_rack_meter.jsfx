@@ -1,0 +1,128 @@
+desc:Tobo FX Rack meter (level after the FX before it; passes the sound through untouched)
+// Tobo FX Rack - Copyright (C) 2026 Tobokegao - AGPL-3.0 (see LICENSE and THIRD_PARTY_NOTICES.md)
+
+
+
+
+
+
+
+
+
+
+
+
+in_pin:left
+in_pin:right
+out_pin:left
+out_pin:right
+
+slider1:-150<-150,24,0.01>-Peak L (dB)
+slider2:-150<-150,24,0.01>-Peak R (dB)
+slider3:-150<-150,24,0.01>-RMS L (dB)
+slider4:-150<-150,24,0.01>-RMS R (dB)
+slider5:0<0,1000000,1>-Blocks
+slider6:-150<-150,24,0.01>-Slice 0
+slider7:-150<-150,24,0.01>-Slice 1
+slider8:-150<-150,24,0.01>-Slice 2
+slider9:-150<-150,24,0.01>-Slice 3
+slider10:-150<-150,24,0.01>-Slice 4
+slider11:-150<-150,24,0.01>-Slice 5
+slider12:-150<-150,24,0.01>-Slice 6
+slider13:-150<-150,24,0.01>-Slice 7
+slider14:0<0,1000000,1>-Slices
+slider15:-150<-150,24,0.01>-Momentary loudness (LUFS)
+slider16:0<0,1000000,1>-Loudness blocks
+
+@init
+ext_noinit = 1;
+frm_pkl = frm_pkr = 0; frm_msl = frm_msr = 0;
+frm_dbl = frm_dbr = -150;
+frm_k = 1 - exp(-1 / (0.3 * srate));
+frm_sl_len = max(1, floor(0.005 * srate)); frm_sl_n = 0; frm_sl_pk = 0;
+
+frm_sl_buf = 0; frm_sl_cnt = 0; frm_plst = 0; frm_abs = 0;
+
+
+
+
+frm_kwk = tan($pi * 1681.974450955533 / srate); frm_kwvh = 10 ^ (3.999843853973347 / 20);
+frm_kwvb = frm_kwvh ^ 0.4996667741545416; frm_kwq = 0.7071752369554196;
+frm_kwa0 = 1 + frm_kwk / frm_kwq + frm_kwk * frm_kwk;
+frm_s_b0 = (frm_kwvh + frm_kwvb * frm_kwk / frm_kwq + frm_kwk * frm_kwk) / frm_kwa0;
+frm_s_b1 = 2 * (frm_kwk * frm_kwk - frm_kwvh) / frm_kwa0;
+frm_s_b2 = (frm_kwvh - frm_kwvb * frm_kwk / frm_kwq + frm_kwk * frm_kwk) / frm_kwa0;
+frm_s_a1 = 2 * (frm_kwk * frm_kwk - 1) / frm_kwa0;
+frm_s_a2 = (1 - frm_kwk / frm_kwq + frm_kwk * frm_kwk) / frm_kwa0;
+frm_kwk = tan($pi * 38.13547087602444 / srate); frm_kwq = 0.5003270373238773;
+frm_kwa0 = 1 + frm_kwk / frm_kwq + frm_kwk * frm_kwk;
+frm_h_a1 = 2 * (frm_kwk * frm_kwk - 1) / frm_kwa0;
+frm_h_a2 = (1 - frm_kwk / frm_kwq + frm_kwk * frm_kwk) / frm_kwa0;
+frm_kw_len = max(1, floor(0.1 * srate)); frm_kw_sum = 0; frm_kw_cnt = 0;
+frm_kw_buf = 16; memset(frm_kw_buf, 0, 4);
+frm_sx1l = frm_sx2l = frm_sy1l = frm_sy2l = frm_hy1l = frm_hy2l = 0;
+frm_sx1r = frm_sx2r = frm_sy1r = frm_sy2r = frm_hy1r = frm_hy2r = 0;
+
+@block
+
+
+
+(play_state & 1) ? (
+  frm_ppos = floor(play_position * srate + 0.5);
+
+  abs(frm_ppos - frm_abs) > 1 ? (frm_sl_pk = 0; frm_sl_cnt = floor(frm_ppos / frm_sl_len););
+  frm_abs = frm_ppos;
+);
+frm_plst = play_state & 1;
+frm_fall = 13 * samplesblock / srate;
+frm_bl = frm_pkl > 0.0000000316 ? 20 * log10(frm_pkl) : -150;
+frm_br = frm_pkr > 0.0000000316 ? 20 * log10(frm_pkr) : -150;
+frm_dbl = max(frm_bl, frm_dbl - frm_fall);
+frm_dbr = max(frm_br, frm_dbr - frm_fall);
+slider1 = max(-150, frm_dbl);
+slider2 = max(-150, frm_dbr);
+slider3 = frm_msl > 0.000000000001 ? max(-150, 10 * log10(frm_msl)) : -150;
+slider4 = frm_msr > 0.000000000001 ? max(-150, 10 * log10(frm_msr)) : -150;
+slider5 = (slider5 + 1) % 1000000;
+frm_i = 0;
+loop(8,
+  frm_v = frm_sl_buf[frm_i];
+  slider(6 + frm_i) = frm_v > 0.0000000316 ? 20 * log10(frm_v) : -150;
+  frm_i += 1;
+);
+slider14 = frm_sl_cnt % 1000000;
+frm_kw_m = (frm_kw_buf[0] + frm_kw_buf[1] + frm_kw_buf[2] + frm_kw_buf[3]) / 4;
+slider15 = frm_kw_m > 0.000000000001 ? max(-150, -0.691 + 10 * log10(frm_kw_m)) : -150;
+slider16 = frm_kw_cnt % 1000000;
+frm_pkl = frm_pkr = 0;
+
+@sample
+frm_pkl = max(frm_pkl, abs(spl0));
+frm_pkr = max(frm_pkr, abs(spl1));
+frm_msl += (spl0 * spl0 - frm_msl) * frm_k;
+frm_msr += (spl1 * spl1 - frm_msr) * frm_k;
+frm_sl_pk = max(frm_sl_pk, max(abs(spl0), abs(spl1)));
+frm_abs += 1;
+
+frm_ys = frm_s_b0 * spl0 + frm_s_b1 * frm_sx1l + frm_s_b2 * frm_sx2l - frm_s_a1 * frm_sy1l - frm_s_a2 * frm_sy2l;
+frm_sx2l = frm_sx1l; frm_sx1l = spl0;
+frm_yh = frm_ys - 2 * frm_sy1l + frm_sy2l - frm_h_a1 * frm_hy1l - frm_h_a2 * frm_hy2l;
+frm_sy2l = frm_sy1l; frm_sy1l = frm_ys; frm_hy2l = frm_hy1l; frm_hy1l = frm_yh;
+frm_kw_sum += frm_yh * frm_yh;
+frm_ys = frm_s_b0 * spl1 + frm_s_b1 * frm_sx1r + frm_s_b2 * frm_sx2r - frm_s_a1 * frm_sy1r - frm_s_a2 * frm_sy2r;
+frm_sx2r = frm_sx1r; frm_sx1r = spl1;
+frm_yh = frm_ys - 2 * frm_sy1r + frm_sy2r - frm_h_a1 * frm_hy1r - frm_h_a2 * frm_hy2r;
+frm_sy2r = frm_sy1r; frm_sy1r = frm_ys; frm_hy2r = frm_hy1r; frm_hy1r = frm_yh;
+frm_kw_sum += frm_yh * frm_yh;
+
+frm_abs % frm_kw_len == 0 ? (
+  frm_kw_cnt = floor(frm_abs / frm_kw_len);
+  frm_kw_buf[(frm_kw_cnt - 1) % 4] = frm_kw_sum / frm_kw_len;
+  frm_kw_sum = 0;
+);
+
+frm_abs % frm_sl_len == 0 ? (
+  frm_sl_cnt = floor(frm_abs / frm_sl_len);
+  frm_sl_buf[(frm_sl_cnt - 1) % 8] = frm_sl_pk;
+  frm_sl_pk = 0;
+);

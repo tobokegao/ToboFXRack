@@ -1,0 +1,333 @@
+desc:Tobo FX Rack reduction (what soothe2 / soothe3 / spiff cut, measured; passes the sound through untouched)
+// Tobo FX Rack - Copyright (C) 2026 Tobokegao - AGPL-3.0 (see LICENSE and THIRD_PARTY_NOTICES.md)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+slider1:0<0,64,1>-Pair id
+slider2:0<0,1,1{Before,After}>-Role
+slider3:0<0,65536,1>-Latency of the plug-in (samples)
+slider4:0<0,3,1{soothe2,soothe3,spiff,Fixate}>-Mode
+slider5:1<0,1000000,1>-Version
+slider6:0<0,2,1{Sum,L/R,M/S}>-Channels
+slider7:-1<-1,1,0.01>-Smoothing across frequency override (octaves; -1 = the mode's)
+slider8:0<0,2,1{Mode's,1024,2048}>-FFT above 2 kHz override (spiff)
+options:gmem=tobo_rack
+in_pin:left
+in_pin:right
+out_pin:left
+out_pin:right
+
+@init
+ext_noinit = 1;
+trd_nb = 192;
+
+
+
+trd_ring = 0;          trd_rn = 4096;
+trd_w1 = 80000;        trd_w2 = 84096;        trd_w3 = 88192;        trd_w4 = 114000;
+trd_fft = 92288;
+trd_pw = 102400;
+trd_sp = 110000;
+trd_lb = 110400;
+trd_la = 110800;
+trd_rh = 111200;
+trd_res = 111600;
+trd_sb = 112000;
+trd_sa = 112400;
+trd_gk = 112800;
+trd_ring2 = 120000;
+trd_ps = 124200;
+trd_fm = 125000;
+trd_fs = 125400;
+trd_sp2 = 126000;
+trd_lb2 = 126400;      trd_la2 = 126800;      trd_rh2 = 127200;
+trd_i = 0;
+loop(4096,
+  trd_w1[trd_i] = 0.5 - 0.5 * cos(2 * $pi * trd_i / 4096);
+  trd_i < 1024 ? trd_w2[trd_i] = 0.5 - 0.5 * cos(2 * $pi * trd_i / 1024);
+  trd_i < 2048 ? trd_w4[trd_i] = 0.5 - 0.5 * cos(2 * $pi * trd_i / 2048);
+  trd_i < 256 ? trd_w3[trd_i] = 0.5 - 0.5 * cos(2 * $pi * trd_i / 256);
+  trd_ring[trd_i] = 0;
+  trd_i += 1;
+);
+trd_i = 0;
+loop(trd_nb, trd_sp[trd_i] = 0; trd_lb[trd_i] = 0; trd_la[trd_i] = 0; trd_rh[trd_i] = 0; trd_ps[trd_i] = 0; trd_i += 1;);
+trd_i = 0;
+loop(trd_nb, trd_sp2[trd_i] = 0; trd_lb2[trd_i] = 0; trd_la2[trd_i] = 0; trd_rh2[trd_i] = 0; trd_i += 1;);
+trd_i = 0; loop(4096, trd_ring2[trd_i] = 0; trd_i += 1;);
+trd_i = 0; loop(800, trd_fm[trd_i] = 0; trd_i += 1;);
+trd_rpos = 0;
+trd_s = 0;
+trd_mode_set = -1;
+
+
+function trd_band(b, n) local(f0, f1, fc, k0, k1, k, s, c, kc, a) (
+  f0 = 20 * 1000 ^ (b / trd_nb); f1 = 20 * 1000 ^ ((b + 1) / trd_nb); fc = sqrt(f0 * f1);
+  k0 = f0 * n / srate; k1 = f1 * n / srate;
+  s = 0; c = 0;
+  k = ceil(k0);
+  while (k <= k1 && k <= n / 2) ( s += trd_pw[k]; c += 1; k += 1; );
+  c > 0 ? s / c : (
+    kc = fc * n / srate; k = floor(kc); a = kc - k;
+    k < n / 2 ? trd_pw[k] * (1 - a) + trd_pw[k + 1] * a : trd_pw[n / 2];
+  );
+);
+
+
+function trd_do_fft(n, w) local(k) (
+  k = 0;
+  loop(n,
+    trd_fft[2 * k] = trd_ring[(trd_rpos - n + k + trd_rn) % trd_rn] * w[k];
+    trd_fft[2 * k + 1] = 0;
+    k += 1;
+  );
+  fft(trd_fft, n);
+  fft_permute(trd_fft, n);
+  k = 0;
+  loop(n / 2 + 1, trd_pw[k] = sqr(trd_fft[2 * k]) + sqr(trd_fft[2 * k + 1]); k += 1;);
+);
+
+
+function trd_do_fft2(n, w) local(k) (
+  k = 0;
+  loop(n,
+    trd_fft[2 * k] = trd_ring2[(trd_rpos - n + k + trd_rn) % trd_rn] * w[k];
+    trd_fft[2 * k + 1] = 0;
+    k += 1;
+  );
+  fft(trd_fft, n);
+  fft_permute(trd_fft, n);
+  k = 0;
+  loop(n / 2 + 1, trd_pw[k] = sqr(trd_fft[2 * k]) + sqr(trd_fft[2 * k + 1]); k += 1;);
+);
+
+
+
+function trd_reduce(lb, la, rh, ored, osum, osec) (
+        trd_mx = 0;
+        trd_b = 0; loop(trd_nb, trd_mx = max(trd_mx, lb[trd_b]); trd_b += 1;);
+        trd_b = 0;
+        loop(trd_nb,
+          trd_res[trd_b] == trd_r ? (
+
+            trd_gh > 0 ? (
+              trd_bs = 0; trd_as = 0; trd_ws = 0;
+              trd_j = -trd_gh;
+              loop(2 * trd_gh + 1,
+                trd_q = trd_b + trd_j;
+                trd_q >= 0 && trd_q < trd_nb ? (
+                  trd_bs += lb[trd_q] * trd_gk[trd_j + trd_gh];
+                  trd_as += la[trd_q] * trd_gk[trd_j + trd_gh];
+                  trd_ws += trd_gk[trd_j + trd_gh];
+                );
+                trd_j += 1;
+              );
+              trd_pb = trd_bs / trd_ws; trd_pa = trd_as / trd_ws;
+            ) : ( trd_pb = lb[trd_b]; trd_pa = la[trd_b]; );
+
+
+            trd_red = trd_pb > 0.000000001 && trd_pa > 0.000000000000001 && trd_pb > trd_mx * (trd_mode == 3 ? 0.000000001 : 0.000001) ?
+              10 * log10(trd_pb / trd_pa) : 0;
+            trd_red = max(-40, min(60, trd_red));
+            trd_mode == 2 ? (
+
+              trd_hd = rh[trd_b] * exp(-trd_hop / srate / 0.055);
+              rh[trd_b] = abs(trd_red) > abs(trd_hd) ? trd_red : trd_hd;
+            ) : rh[trd_b] = trd_red;
+            gmem[trd_base + ored + trd_b] = rh[trd_b];
+
+            ored == 49152 ? (gmem[trd_base + 49750 + trd_b] = (trd_pb > 0.000000000000001 ? 10 * log10(trd_pb) : -150));
+            gmem[trd_base + osum + trd_b] += rh[trd_b] * trd_hop / srate;
+            gmem[trd_base + osec + trd_b] += trd_hop / srate;
+          );
+          trd_b += 1;
+        );
+);
+
+@slider
+trd_mode = floor(slider4 + 0.5);
+
+@block
+trd_mode = floor(slider4 + 0.5);
+
+
+
+
+trd_key = trd_mode * 1000000 + floor(slider7 * 1000 + 0.5) * 10 + floor(slider8 + 0.5);
+trd_key != trd_mode_set ? (
+  trd_mode_set = trd_key;
+
+  trd_b = 0;
+  loop(trd_nb,
+    trd_fc = 20 * 1000 ^ ((trd_b + 0.5) / trd_nb);
+
+    trd_res[trd_b] = trd_mode == 3 ? 1 : trd_mode == 2 ? (trd_fc < 300 ? (floor(slider8 + 0.5) == 2 ? 4 : 1) : trd_fc < 2000 ? 2 : floor(slider8 + 0.5) == 1 ? 2 : floor(slider8 + 0.5) == 2 ? 4 : 3) : (trd_fc < 300 ? 1 : trd_fc < 1500 ? 4 : 2);
+    trd_b += 1;
+  );
+  trd_tau = trd_mode == 2 ? 0.008 : 0.03;
+  trd_sig = trd_mode == 3 ? 0.02 : trd_mode == 2 ? 0.35 : trd_mode == 1 ? 0.08 : 0.04;
+  slider7 >= 0 ? trd_sig = slider7;
+  trd_sigb = trd_sig * trd_nb / log(1000) * log(2);
+  trd_gh = trd_sigb > 0 ? min(40, ceil(3 * trd_sigb)) : 0;
+  trd_i = -trd_gh;
+  loop(2 * trd_gh + 1, trd_gk[trd_i + trd_gh] = trd_sigb > 0 ? exp(-0.5 * sqr(trd_i / trd_sigb)) : 1; trd_i += 1;);
+);
+trd_id = floor(slider1 + 0.5);
+trd_role = floor(slider2 + 0.5);
+trd_base = 10000000 + trd_id * 100000;
+trd_play = play_state & 1;
+trd_ch = floor(slider6 + 0.5);
+trd_two = trd_ch > 0 && trd_mode < 2;
+
+trd_play ? trd_s = floor(play_position * srate + 0.5) : trd_id > 0 ? (
+  trd_role == 0 ? gmem[trd_base + 49345] = trd_s : trd_s = gmem[trd_base + 49345] - floor(slider3 + 0.5);
+);
+
+@sample
+trd_x = trd_ch == 1 ? spl0 : (spl0 + spl1) * 0.5;
+trd_x != trd_x ? trd_x = 0;
+trd_ring[trd_rpos] = trd_x;
+trd_xs = trd_ch == 1 ? spl1 : (spl0 - spl1) * 0.5;
+trd_xs != trd_xs ? trd_xs = 0;
+trd_ring2[trd_rpos] = trd_xs;
+trd_rpos = (trd_rpos + 1) % trd_rn;
+trd_s += 1;
+trd_id > 0 ? (
+  trd_r = 1;
+  loop(4,
+    trd_n = trd_r == 1 ? 4096 : trd_r == 2 ? 1024 : trd_r == 3 ? 256 : 2048;
+
+    trd_r == 3 && trd_mode != 2 ? trd_n = 0;
+    trd_r == 4 && trd_mode == 2 && floor(slider8 + 0.5) != 2 ? trd_n = 0;
+    trd_mode == 3 && trd_r != 1 ? trd_n = 0;
+    trd_n > 0 ? (
+    trd_hop = trd_n / 4;
+    (trd_s % trd_hop) == 0 ? (
+      trd_do_fft(trd_n, trd_r == 1 ? trd_w1 : trd_r == 2 ? trd_w2 : trd_r == 3 ? trd_w3 : trd_w4);
+      trd_fr = floor(trd_s / trd_hop) % 256;
+      trd_k = 1 - exp(-trd_hop / srate / trd_tau);
+      trd_b = 0;
+      loop(trd_nb,
+        trd_res[trd_b] == trd_r ? (
+          trd_sp[trd_b] += (trd_band(trd_b, trd_n) - trd_sp[trd_b]) * trd_k;
+          trd_role == 0 ? (
+            gmem[trd_base + trd_fr * trd_nb + trd_b] = trd_sp[trd_b];
+          ) : (
+            trd_lb[trd_b] = gmem[trd_base + trd_fr * trd_nb + trd_b];
+            trd_la[trd_b] = trd_sp[trd_b];
+          );
+        );
+        trd_b += 1;
+      );
+
+      trd_two ? (
+        trd_do_fft2(trd_n, trd_r == 1 ? trd_w1 : trd_r == 2 ? trd_w2 : trd_r == 3 ? trd_w3 : trd_w4);
+        trd_f64 = trd_fr % 64;
+        trd_b = 0;
+        loop(trd_nb,
+          trd_res[trd_b] == trd_r ? (
+            trd_sp2[trd_b] += (trd_band(trd_b, trd_n) - trd_sp2[trd_b]) * trd_k;
+            trd_role == 0 ? (
+              gmem[trd_base + 50000 + trd_f64 * trd_nb + trd_b] = trd_sp2[trd_b];
+            ) : (
+              trd_lb2[trd_b] = gmem[trd_base + 50000 + trd_f64 * trd_nb + trd_b];
+              trd_la2[trd_b] = trd_sp2[trd_b];
+            );
+          );
+          trd_b += 1;
+        );
+      );
+
+
+
+
+
+      trd_mode == 3 && trd_r == 1 ? (
+        trd_fk0 = floor(221 * 4096 / srate); trd_fn = min(400, ceil(3990 * 4096 / srate) - trd_fk0 + 1);
+        trd_f16 = trd_fr % 16;
+        trd_role == 0 ? (
+
+          trd_i = 0;
+          loop(trd_fn, trd_fm[trd_i] += (trd_pw[trd_fk0 + trd_i] - trd_fm[trd_i]) * trd_k; trd_i += 1;);
+          trd_do_fft2(4096, trd_w1);
+          trd_i = 0;
+          loop(trd_fn, trd_fs[trd_i] += (trd_pw[trd_fk0 + trd_i] - trd_fs[trd_i]) * trd_k; trd_i += 1;);
+          trd_i = 0;
+          loop(trd_fn,
+            gmem[trd_base + 54000 + trd_f16 * 800 + trd_i] = trd_fm[trd_i];
+            gmem[trd_base + 54000 + trd_f16 * 800 + 400 + trd_i] = trd_fs[trd_i];
+            trd_i += 1;
+          );
+          trd_b = 0;
+          loop(trd_nb,
+            trd_ps[trd_b] += (trd_band(trd_b, 4096) - trd_ps[trd_b]) * trd_k;
+            gmem[trd_base + 50000 + trd_f16 * trd_nb + trd_b] = trd_ps[trd_b];
+            trd_b += 1;
+          );
+        ) : (
+          trd_b = 0;
+          loop(trd_nb,
+            trd_v = gmem[trd_base + 50000 + trd_f16 * trd_nb + trd_b];
+            gmem[trd_base + 99200 + trd_b] = trd_v > 0.000000000000001 ? 10 * log10(trd_v) : -150;
+            trd_b += 1;
+          );
+          gmem[trd_base + 70000] = srate; gmem[trd_base + 70001] = trd_fk0; gmem[trd_base + 70002] = trd_fn;
+          trd_i = 0;
+          loop(trd_fn,
+            trd_v = gmem[trd_base + 54000 + trd_f16 * 800 + trd_i];
+            gmem[trd_base + 70010 + trd_i] = trd_v > 0.000000000000001 ? 10 * log10(trd_v) : -150;
+            trd_v = gmem[trd_base + 54000 + trd_f16 * 800 + 400 + trd_i];
+            gmem[trd_base + 70410 + trd_i] = trd_v > 0.000000000000001 ? 10 * log10(trd_v) : -150;
+            trd_i += 1;
+          );
+          gmem[trd_base + 70003] += 1;
+        );
+      );
+
+      trd_role == 1 ? (
+        trd_reduce(trd_lb, trd_la, trd_rh, 49152, 49350, 49550);
+        trd_two ? trd_reduce(trd_lb2, trd_la2, trd_rh2, 99400, 99600, 99800);
+        gmem[trd_base + 49344] += 1;
+      );
+    );
+    );
+    trd_r += 1;
+  );
+);
+spl0 = spl0; spl1 = spl1;

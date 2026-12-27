@@ -1,0 +1,16 @@
+desc:Tobo FX Rack macros 9-16 (the rack draws its screen)
+// Tobo FX Rack - Copyright (C) 2026 Tobokegao - AGPL-3.0 (see LICENSE and THIRD_PARTY_NOTICES.md)
+
+
+
+
+slider1:0<0,1,0.001>-Macro 9
+slider2:0<0,1,0.001>-Macro 10
+slider3:0<0,1,0.001>-Macro 11
+slider4:0<0,1,0.001>-Macro 12
+slider5:0<0,1,0.001>-Macro 13
+slider6:0<0,1,0.001>-Macro 14
+slider7:0<0,1,0.001>-Macro 15
+slider8:0<0,1,0.001>-Macro 16
+@init
+ext_noinit = 1;

@@ -1,0 +1,230 @@
+desc:Tobo Dynameter (rack)
+// Tobo FX Rack - Copyright (C) 2026 Tobokegao - AGPL-3.0 (see LICENSE and THIRD_PARTY_NOTICES.md)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+slider1:tdy_tgt=1<0,3,1{Limited 8,Competitive 10,Balanced 12,Wide 14}>Min PSR target
+slider2:tdy_plat=4<0,5,1{Broadcast 22,AES 15,Apple 15,Tidal 13,Spotify 13,YouTube 13}>Platform PLR
+slider3:tdy_rst=0<0,3,1{-,Reset,Reset Min PSR,Reset PLR}>Reset
+slider4:tdy_rop=1<0,1,1{Off,On}>Reset on play
+slider5:tdy_tro=1<0,1,1{Off,On}>Transport only
+slider6:tdy_sil=-60<-100,-30,1>Silence threshold (LUFS)
+slider10:-150<-150,60,0.01>-PSR (dB)
+slider11:-150<-150,24,0.01>-Short-term loudness (LUFS)
+slider12:-150<-150,24,0.01>-Peak 3 s (dB)
+slider13:-150<-150,60,0.01>-Min PSR (dB)
+slider14:-150<-150,60,0.01>-PLR (dB)
+slider15:-150<-150,24,0.01>-Integrated loudness (LUFS)
+slider16:-150<-150,24,0.01>-Max peak (dB)
+slider17:0<0,10000000,1>-Blocks
+slider18:0<0,1,1>-Silent
+slider19:tdy_pos=1<0,1,1{Off,On}>Pause on silence
+slider20:tdy_f1=400<50,2000,1>Cut 1 (Hz)
+slider21:tdy_f2=3000<500,16000,1>Cut 2 (Hz)
+slider22:-150<-150,60,0.01>-PSR Classic
+slider23:-150<-150,60,0.01>-PSR L
+slider24:-150<-150,60,0.01>-PSR R
+slider25:-150<-150,60,0.01>-PSR Mid
+slider26:-150<-150,60,0.01>-PSR Side
+slider27:-150<-150,60,0.01>-PSR Low
+slider28:-150<-150,60,0.01>-PSR Mid band
+slider29:-150<-150,60,0.01>-PSR High
+slider30:-150<-150,24,0.01>-Peak Classic
+slider31:-150<-150,24,0.01>-Peak L
+slider32:-150<-150,24,0.01>-Peak R
+slider33:-150<-150,24,0.01>-Peak Mid
+slider34:-150<-150,24,0.01>-Peak Side
+slider35:-150<-150,24,0.01>-Peak Low
+slider36:-150<-150,24,0.01>-Peak Mid band
+slider37:-150<-150,24,0.01>-Peak High
+slider38:0<0,100000,0.001>-Block time (s)
+slider39:0<0,3,1{Classic,Stereo,Mid/Side,Multiband}>-Display mode
+slider40:0<0,1,1{Off,On}>-Peak aware
+slider41:280<30,3000,1>-History span (blocks)
+slider42:24<8,40,0.5>-PSR scale (dB)
+
+in_pin:left input
+in_pin:right input
+out_pin:left output
+out_pin:right output
+
+@init
+ext_noinit = 1;
+
+
+
+tdy_HE = 100; tdy_HC = 1000; tdy_G4 = 1900; tdy_MB = 2000; tdy_ACCM = 3000; tdy_PKM = 3010;
+tdy_kwk = tan($pi * 1681.974450955533 / srate); tdy_kwvh = 10 ^ (3.999843853973347 / 20);
+tdy_kwvb = tdy_kwvh ^ 0.4996667741545416; tdy_kwq = 0.7071752369554196;
+tdy_kwa0 = 1 + tdy_kwk / tdy_kwq + tdy_kwk * tdy_kwk;
+tdy_sb0 = (tdy_kwvh + tdy_kwvb * tdy_kwk / tdy_kwq + tdy_kwk * tdy_kwk) / tdy_kwa0;
+tdy_sb1 = 2 * (tdy_kwk * tdy_kwk - tdy_kwvh) / tdy_kwa0;
+tdy_sb2 = (tdy_kwvh - tdy_kwvb * tdy_kwk / tdy_kwq + tdy_kwk * tdy_kwk) / tdy_kwa0;
+tdy_sa1 = 2 * (tdy_kwk * tdy_kwk - 1) / tdy_kwa0;
+tdy_sa2 = (1 - tdy_kwk / tdy_kwq + tdy_kwk * tdy_kwk) / tdy_kwa0;
+tdy_kwk = tan($pi * 38.13547087602444 / srate); tdy_kwq = 0.5003270373238773;
+tdy_kwa0 = 1 + tdy_kwk / tdy_kwq + tdy_kwk * tdy_kwk;
+tdy_ha1 = 2 * (tdy_kwk * tdy_kwk - 1) / tdy_kwa0;
+tdy_ha2 = (1 - tdy_kwk / tdy_kwq + tdy_kwk * tdy_kwk) / tdy_kwa0;
+tdy_len = max(1, floor(0.1 * srate));
+
+function tdy_db(x) ( x > 0.0000000001 ? 20 * log10(x) : -150; );
+function tdy_lufs(e) ( e > 0.0000000000001 ? -0.691 + 10 * log10(e) : -150; );
+
+function tdy_bqset(f, kind) instance(c0, c1, c2, d1, d2) local(w, cs, al, a0) (
+  w = 2 * $pi * min(f, srate * 0.45) / srate; cs = cos(w); al = sin(w) / (2 * 0.7071067811865476); a0 = 1 + al;
+  kind == 0 ? ( c0 = (1 - cs) / 2 / a0; c1 = (1 - cs) / a0; ) : ( c0 = (1 + cs) / 2 / a0; c1 = -(1 + cs) / a0; );
+  c2 = c0; d1 = -2 * cs / a0; d2 = (1 - al) / a0;
+);
+function tdy_bq(x) instance(c0, c1, c2, d1, d2, x1, x2, y1, y2) local(y) (
+  y = c0 * x + c1 * x1 + c2 * x2 - d1 * y1 - d2 * y2;
+  x2 = x1; x1 = x; y2 = y1; y1 = y;
+  y;
+);
+
+
+function tdy_xset() (
+  rl1a.tdy_bqset(tdy_f1, 0); rl1b.tdy_bqset(tdy_f1, 0); rh1a.tdy_bqset(tdy_f1, 1); rh1b.tdy_bqset(tdy_f1, 1);
+  rl2a.tdy_bqset(tdy_f2, 0); rl2b.tdy_bqset(tdy_f2, 0); rh2a.tdy_bqset(tdy_f2, 1); rh2b.tdy_bqset(tdy_f2, 1);
+  sl1a.tdy_bqset(tdy_f1, 0); sl1b.tdy_bqset(tdy_f1, 0); sh1a.tdy_bqset(tdy_f1, 1); sh1b.tdy_bqset(tdy_f1, 1);
+  sl2a.tdy_bqset(tdy_f2, 0); sl2b.tdy_bqset(tdy_f2, 0); sh2a.tdy_bqset(tdy_f2, 1); sh2b.tdy_bqset(tdy_f2, 1);
+  kl1a.tdy_bqset(tdy_f1, 0); kl1b.tdy_bqset(tdy_f1, 0); kh1a.tdy_bqset(tdy_f1, 1); kh1b.tdy_bqset(tdy_f1, 1);
+  kl2a.tdy_bqset(tdy_f2, 0); kl2b.tdy_bqset(tdy_f2, 0); kh2a.tdy_bqset(tdy_f2, 1); kh2b.tdy_bqset(tdy_f2, 1);
+  ql1a.tdy_bqset(tdy_f1, 0); ql1b.tdy_bqset(tdy_f1, 0); qh1a.tdy_bqset(tdy_f1, 1); qh1b.tdy_bqset(tdy_f1, 1);
+  ql2a.tdy_bqset(tdy_f2, 0); ql2b.tdy_bqset(tdy_f2, 0); qh2a.tdy_bqset(tdy_f2, 1); qh2b.tdy_bqset(tdy_f2, 1);
+);
+function tdy_clear_minpsr() ( tdy_minpsr = 1000; slider13 = -150; );
+function tdy_clear_plr() ( memset(tdy_HE, 0, 800); memset(tdy_HC, 0, 800); tdy_maxpk = 0; slider14 = slider15 = slider16 = -150; );
+function tdy_reset() (
+  memset(tdy_G4, 0, 4); memset(tdy_MB, 0, 64 * 8); memset(tdy_ACCM, 0, 20);
+  tdy_n = 0; tdy_cnt = 0;
+  tdy_clear_minpsr(); tdy_clear_plr();
+  slider10 = slider11 = slider12 = -150;
+  tdy_i = 0; loop(8, slider(22 + tdy_i) = -150; slider(30 + tdy_i) = -150; tdy_i += 1; );
+  slider17 = 0; slider18 = 0;
+);
+tdy_was = 0;
+tdy_started != 1 ? ( tdy_reset(); tdy_started = 1; );
+tdy_sx1l = tdy_sx2l = tdy_sy1l = tdy_sy2l = tdy_hy1l = tdy_hy2l = 0;
+tdy_sx1r = tdy_sx2r = tdy_sy1r = tdy_sy2r = tdy_hy1r = tdy_hy2r = 0;
+tdy_xset();
+
+@slider
+tdy_xset();
+tdy_rst >= 0.5 ? (
+  tdy_rst < 1.5 ? tdy_reset() : tdy_rst < 2.5 ? tdy_clear_minpsr() : tdy_clear_plr();
+  slider3 = 0; tdy_rst = 0; sliderchange(slider3);
+);
+
+@block
+tdy_play = play_state & 1;
+tdy_play && !tdy_was && tdy_rop >= 0.5 ? tdy_reset();
+tdy_was = tdy_play;
+tdy_run = tdy_tro < 0.5 || tdy_play;
+tdy_bpos = play_position; tdy_bk = 0;
+
+@sample
+tdy_l = spl0; tdy_r = spl1;
+tdy_run ? (
+
+  tdy_ys = tdy_sb0 * tdy_l + tdy_sb1 * tdy_sx1l + tdy_sb2 * tdy_sx2l - tdy_sa1 * tdy_sy1l - tdy_sa2 * tdy_sy2l;
+  tdy_sx2l = tdy_sx1l; tdy_sx1l = tdy_l;
+  tdy_kl = tdy_ys - 2 * tdy_sy1l + tdy_sy2l - tdy_ha1 * tdy_hy1l - tdy_ha2 * tdy_hy2l;
+  tdy_sy2l = tdy_sy1l; tdy_sy1l = tdy_ys; tdy_hy2l = tdy_hy1l; tdy_hy1l = tdy_kl;
+  tdy_ys = tdy_sb0 * tdy_r + tdy_sb1 * tdy_sx1r + tdy_sb2 * tdy_sx2r - tdy_sa1 * tdy_sy1r - tdy_sa2 * tdy_sy2r;
+  tdy_sx2r = tdy_sx1r; tdy_sx1r = tdy_r;
+  tdy_kr = tdy_ys - 2 * tdy_sy1r + tdy_sy2r - tdy_ha1 * tdy_hy1r - tdy_ha2 * tdy_hy2r;
+  tdy_sy2r = tdy_sy1r; tdy_sy1r = tdy_ys; tdy_hy2r = tdy_hy1r; tdy_hy1r = tdy_kr;
+
+  tdy_t = rh1b.tdy_bq(rh1a.tdy_bq(tdy_l));
+  tdy_bl0 = rl1b.tdy_bq(rl1a.tdy_bq(tdy_l)); tdy_bl1 = rl2b.tdy_bq(rl2a.tdy_bq(tdy_t)); tdy_bl2 = rh2b.tdy_bq(rh2a.tdy_bq(tdy_t));
+  tdy_t = sh1b.tdy_bq(sh1a.tdy_bq(tdy_r));
+  tdy_br0 = sl1b.tdy_bq(sl1a.tdy_bq(tdy_r)); tdy_br1 = sl2b.tdy_bq(sl2a.tdy_bq(tdy_t)); tdy_br2 = sh2b.tdy_bq(sh2a.tdy_bq(tdy_t));
+  tdy_t = kh1b.tdy_bq(kh1a.tdy_bq(tdy_kl));
+  tdy_kbl0 = kl1b.tdy_bq(kl1a.tdy_bq(tdy_kl)); tdy_kbl1 = kl2b.tdy_bq(kl2a.tdy_bq(tdy_t)); tdy_kbl2 = kh2b.tdy_bq(kh2a.tdy_bq(tdy_t));
+  tdy_t = qh1b.tdy_bq(qh1a.tdy_bq(tdy_kr));
+  tdy_kbr0 = ql1b.tdy_bq(ql1a.tdy_bq(tdy_kr)); tdy_kbr1 = ql2b.tdy_bq(ql2a.tdy_bq(tdy_t)); tdy_kbr2 = qh2b.tdy_bq(qh2a.tdy_bq(tdy_t));
+
+  tdy_km = (tdy_kl + tdy_kr) / 2; tdy_ks = (tdy_kl - tdy_kr) / 2;
+  tdy_ACCM[0] += tdy_kl * tdy_kl + tdy_kr * tdy_kr;  tdy_PKM[0] = max(tdy_PKM[0], max(abs(tdy_l), abs(tdy_r)));
+  tdy_ACCM[1] += tdy_kl * tdy_kl;                    tdy_PKM[1] = max(tdy_PKM[1], abs(tdy_l));
+  tdy_ACCM[2] += tdy_kr * tdy_kr;                    tdy_PKM[2] = max(tdy_PKM[2], abs(tdy_r));
+  tdy_ACCM[3] += tdy_km * tdy_km;                    tdy_PKM[3] = max(tdy_PKM[3], abs((tdy_l + tdy_r) / 2));
+  tdy_ACCM[4] += tdy_ks * tdy_ks;                    tdy_PKM[4] = max(tdy_PKM[4], abs((tdy_l - tdy_r) / 2));
+  tdy_ACCM[5] += tdy_kbl0 * tdy_kbl0 + tdy_kbr0 * tdy_kbr0; tdy_PKM[5] = max(tdy_PKM[5], max(abs(tdy_bl0), abs(tdy_br0)));
+  tdy_ACCM[6] += tdy_kbl1 * tdy_kbl1 + tdy_kbr1 * tdy_kbr1; tdy_PKM[6] = max(tdy_PKM[6], max(abs(tdy_bl1), abs(tdy_br1)));
+  tdy_ACCM[7] += tdy_kbl2 * tdy_kbl2 + tdy_kbr2 * tdy_kbr2; tdy_PKM[7] = max(tdy_PKM[7], max(abs(tdy_bl2), abs(tdy_br2)));
+  tdy_n += 1; tdy_bk += 1;
+  tdy_n >= tdy_len ? (
+
+    tdy_slot = tdy_cnt % 30;
+    tdy_m = 0;
+    loop(8,
+      tdy_MB[64 * tdy_m + tdy_slot] = tdy_ACCM[tdy_m] / tdy_len;
+      tdy_MB[64 * tdy_m + 32 + tdy_slot] = tdy_PKM[tdy_m];
+      tdy_m += 1;
+    );
+    tdy_G4[tdy_cnt % 4] = tdy_ACCM[0] / tdy_len;
+    tdy_maxpk = max(tdy_maxpk, tdy_PKM[0]);
+    tdy_cnt += 1;
+
+    tdy_cm = min(tdy_cnt, 30);
+    tdy_m = 0;
+    loop(8,
+      tdy_es = 0; tdy_ps = 0; tdy_i = 0;
+      loop(tdy_cm, tdy_es += tdy_MB[64 * tdy_m + tdy_i]; tdy_ps = max(tdy_ps, tdy_MB[64 * tdy_m + 32 + tdy_i]); tdy_i += 1; );
+      tdy_st = tdy_lufs(tdy_es / tdy_cm);
+      tdy_pd = tdy_db(tdy_ps);
+      slider(30 + tdy_m) = max(-150, tdy_pd);
+      slider(22 + tdy_m) = tdy_st > -150 && tdy_pd > -150 ? tdy_pd - tdy_st : -150;
+      tdy_m == 0 ? ( tdy_st0 = tdy_st; tdy_pd0 = tdy_pd; );
+      tdy_m += 1;
+    );
+    slider11 = max(-150, tdy_st0);
+    slider12 = max(-150, tdy_pd0);
+    tdy_quiet = tdy_st0 < tdy_sil;
+    slider18 = tdy_quiet;
+    tdy_quiet ? ( slider10 = -150; ) : (
+      slider10 = slider12 - slider11;
+      tdy_cnt >= 30 ? tdy_minpsr = min(tdy_minpsr, slider10);
+    );
+    slider13 = tdy_minpsr < 999 ? tdy_minpsr : -150;
+
+    tdy_cnt >= 4 ? (
+      tdy_g = (tdy_G4[0] + tdy_G4[1] + tdy_G4[2] + tdy_G4[3]) / 4;
+      tdy_gl = tdy_lufs(tdy_g);
+      tdy_gl > -70 ? (
+        tdy_bin = min(799, floor((tdy_gl + 70) * 10));
+        tdy_HE[tdy_bin] += tdy_g; tdy_HC[tdy_bin] += 1;
+      );
+    );
+
+    tdy_se = 0; tdy_sc = 0; tdy_i = 0;
+    loop(800, tdy_se += tdy_HE[tdy_i]; tdy_sc += tdy_HC[tdy_i]; tdy_i += 1; );
+    tdy_sc > 0 ? (
+      tdy_rel = tdy_lufs(tdy_se / tdy_sc) - 10;
+      tdy_b0 = max(0, min(800, ceil((tdy_rel + 70) * 10)));
+      tdy_se = 0; tdy_sc = 0; tdy_i = tdy_b0;
+      loop(800 - tdy_b0, tdy_se += tdy_HE[tdy_i]; tdy_sc += tdy_HC[tdy_i]; tdy_i += 1; );
+      slider15 = tdy_sc > 0 ? max(-150, tdy_lufs(tdy_se / tdy_sc)) : -150;
+    ) : ( slider15 = -150; );
+    slider16 = max(-150, tdy_db(tdy_maxpk));
+    slider14 = slider15 > -150 ? slider16 - slider15 : -150;
+    slider38 = tdy_bpos + tdy_bk / srate;
+    slider17 = tdy_cnt;
+    tdy_n = 0;
+    memset(tdy_ACCM, 0, 20);
+  );
+);

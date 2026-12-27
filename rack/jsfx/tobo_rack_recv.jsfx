@@ -1,0 +1,89 @@
+desc:Tobo FX Rack link receiver (macro and modulator values from other tracks, for parameter links on this track)
+// Tobo FX Rack - Copyright (C) 2026 Tobokegao - AGPL-3.0 (see LICENSE and THIRD_PARTY_NOTICES.md)
+
+
+
+
+
+
+
+options:gmem=tobo_rack
+slider1:0<0,1,0.0001>-Slot 1
+slider2:0<0,1,0.0001>-Slot 2
+slider3:0<0,1,0.0001>-Slot 3
+slider4:0<0,1,0.0001>-Slot 4
+slider5:0<0,1,0.0001>-Slot 5
+slider6:0<0,1,0.0001>-Slot 6
+slider7:0<0,1,0.0001>-Slot 7
+slider8:0<0,1,0.0001>-Slot 8
+slider9:0<0,2,1>-Slot 1 carrier
+slider10:0<0,2,1>-Slot 2 carrier
+slider11:0<0,2,1>-Slot 3 carrier
+slider12:0<0,2,1>-Slot 4 carrier
+slider13:0<0,2,1>-Slot 5 carrier
+slider14:0<0,2,1>-Slot 6 carrier
+slider15:0<0,2,1>-Slot 7 carrier
+slider16:0<0,2,1>-Slot 8 carrier
+slider17:0<0,63,1>-Slot 1 source id
+slider18:0<0,63,1>-Slot 2 source id
+slider19:0<0,63,1>-Slot 3 source id
+slider20:0<0,63,1>-Slot 4 source id
+slider21:0<0,63,1>-Slot 5 source id
+slider22:0<0,63,1>-Slot 6 source id
+slider23:0<0,63,1>-Slot 7 source id
+slider24:0<0,63,1>-Slot 8 source id
+slider25:0<0,12,1>-Slot 1 output
+slider26:0<0,12,1>-Slot 2 output
+slider27:0<0,12,1>-Slot 3 output
+slider28:0<0,12,1>-Slot 4 output
+slider29:0<0,12,1>-Slot 5 output
+slider30:0<0,12,1>-Slot 6 output
+slider31:0<0,12,1>-Slot 7 output
+slider32:0<0,12,1>-Slot 8 output
+slider33:0<0,63,1>-Slot 1 channel
+slider34:0<0,63,1>-Slot 2 channel
+slider35:0<0,63,1>-Slot 3 channel
+slider36:0<0,63,1>-Slot 4 channel
+slider37:0<0,63,1>-Slot 5 channel
+slider38:0<0,63,1>-Slot 6 channel
+slider39:0<0,63,1>-Slot 7 channel
+slider40:0<0,63,1>-Slot 8 channel
+slider41:0<0,15,1>-Project slot
+@init
+ext_noinit = 1;
+tsr_mu = 1000;
+@block
+tsr_first = 1;
+tsr_k = 0;
+loop(8,
+  tsr_b = 100000 + (floor(slider41) * 64 + floor(slider(17 + tsr_k))) * 4096;
+  tsr_mu[tsr_k] = floor(slider(9 + tsr_k)) == 2 && slider(17 + tsr_k) >= 1 && gmem[tsr_b + 20] > 0.5;
+  (floor(slider(9 + tsr_k)) == 1 || tsr_mu[tsr_k]) && slider(17 + tsr_k) >= 1 && slider(25 + tsr_k) >= 1 ? (
+    tsr_o = floor(slider(25 + tsr_k));
+    tsr_v = gmem[tsr_b + tsr_o - 1];
+    (play_state & 1) ? (
+
+      tsr_n = gmem[tsr_b + 16]; tsr_i = 0; tsr_f = 0;
+      while (tsr_i < 256 && tsr_i < tsr_n && !tsr_f) (
+        tsr_e = tsr_b + 32 + 13 * ((tsr_n - 1 - tsr_i) % 256);
+        gmem[tsr_e] <= play_position + 0.0001 ? (tsr_v = gmem[tsr_e + tsr_o]; tsr_f = 1);
+        tsr_i += 1;
+      );
+    );
+    slider(1 + tsr_k) = max(0, min(1, tsr_v));
+  );
+  tsr_k += 1;
+);
+@sample
+tsr_k = 0;
+loop(8,
+  floor(slider(9 + tsr_k)) == 2 ? (
+    tsr_c = floor(slider(33 + tsr_k));
+    tsr_c >= 2 && tsr_c < num_ch ? (
+      tsr_first && !tsr_mu[tsr_k] ? slider(1 + tsr_k) = max(0, min(1, spl(tsr_c)));
+      spl(tsr_c) = 0;
+    );
+  );
+  tsr_k += 1;
+);
+tsr_first = 0;

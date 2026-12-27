@@ -1,0 +1,8 @@
+desc:Tobo FX Rack crossfade selector (a parallel group's Select; the rack puts it just before the group)
+// Tobo FX Rack - Copyright (C) 2026 Tobokegao - AGPL-3.0 (see LICENSE and THIRD_PARTY_NOTICES.md)
+
+slider1:0<0,1,0.0001>-Select
+slider2:0.25<0,1,0.0001>-Fade
+slider3:0<0,1,1{Equal power,Linear}>-Curve
+slider4:0<0,1,1{Equal,Per branch}>-Zones
+slider5:1<0,1000000,1>-Version
