@@ -1,4 +1,4 @@
--- Tobo FX Rack 0.1.1 - Copyright (C) 2026 Tobokegao - AGPL-3.0 (see LICENSE and THIRD_PARTY_NOTICES.md)
+-- Tobo FX Rack 0.1.2 - Copyright (C) 2026 Tobokegao - AGPL-3.0 (see LICENSE and THIRD_PARTY_NOTICES.md)
 
 
 
@@ -3391,6 +3391,10 @@ EQG.H.FO = state.FO
 
 state.RP = dofile(SCRIPT_DIR .. "rack_preset.lua")({ ctx = function() return ctx end, popup_style = popup_style, pill = pill, u = u, BLUE = BLUE })
 
+state.LT = dofile(SCRIPT_DIR .. "light.lua")({ EXT = EXT, ctx = function() return ctx end,
+  held = function() return FN.busy_ui or drag or reorder or link_drag or mouse.down or FXRACK.learning() or FXRACK.listening() end,
+  apc = function() FN.apc_tick() end })
+
 function EQG.on(d)
   if d.eq == nil then d.eq = EQG.kind(d.name or "") or false end
   return d.eq and EQG.mode[d.guid] ~= "knobs"
@@ -3842,6 +3846,12 @@ function FN.holds()
     end
   end
 end
+function FN.apc_tick()
+  if TEST then if not FXRACK_LIVE then state.APC.tick() end else
+    local okA, eA = true, nil; if FN.apc_on() then okA, eA = pcall(state.APC.tick) end
+    if not okA then state.apc_err = tostring(eA) end
+  end
+end
 function FN.frame()
   local t0 = r.time_precise()
   local tr0 = r.time_precise()
@@ -3849,10 +3859,7 @@ function FN.frame()
 
 
 
-  if TEST then if not FXRACK_LIVE then state.APC.tick() end else
-    local okA, eA = true, nil; if FN.apc_on() then okA, eA = pcall(state.APC.tick) end
-    if not okA then state.apc_err = tostring(eA) end
-  end
+  FN.apc_tick()
   stats.ref = (stats.ref or 0) + r.time_precise() - tr0
   if want_dock then r.ImGui_SetNextWindowDockID(ctx, want_dock); want_dock = nil end
   r.ImGui_SetNextWindowSize(ctx, 900, u(PH + 2 * M) + 40, r.ImGui_Cond_FirstUseEver())
@@ -3866,6 +3873,7 @@ function FN.frame()
     local W, H = FN.content_size(state.devs)
     local now = r.time_precise(); local dt = gr_t and math.min(0.2, now - gr_t) or 0; gr_t = now
     rack_docked = r.ImGui_IsWindowDocked(ctx)
+    state.LT.place()
     if r.ImGui_BeginChild(ctx, "rack", 0, 0, r.ImGui_ChildFlags_None(), r.ImGui_WindowFlags_HorizontalScrollbar()) then
       dl = r.ImGui_GetWindowDrawList(ctx); ox, oy = r.ImGui_GetCursorScreenPos(ctx); cur = nil; FN.LBo, FN.LB = FN.LB, {}
       FN.read_mouse()
@@ -3933,8 +3941,14 @@ function FN.frame()
             leave()
           end
         end
+        local xs, xw = r.ImGui_GetScrollX(ctx), r.ImGui_GetWindowWidth(ctx)
         for k, d in ipairs(state.devs) do
-          if enter(d.chain or {}) then
+          if state.LT.rest(k, u(d.x - 4), u(d.x + math.max(d.pan_w or 0, dev_w(d)) + 4), xs, xw, busy or mouse.down or mouse.released) then
+            if state.CG.on(d) and not state.FD.is(d) and r.TrackFX_GetEnabled(track, d.fx) then
+              local ok, s = r.TrackFX_GetNamedConfigParm(track, d.fx, "GainReduction_dB")
+              state.CG.tick(track, d, ok and math.abs(tonumber(s) or 0) or 0)
+            end
+          elseif enter(d.chain or {}) then
             local aw = (d.g and not d.frame_w and not state.FD.is(d)) and d.pan_w or dev_w(d)
             if mouse.pressed and hit_rect(d.x, M, aw, PH) then state.APC.select(d.guid) end
             FN.panel(track, d, k, d.x, dt)
@@ -3956,6 +3970,7 @@ function FN.frame()
           end
           leave()
         end
+        state.LT.seen()
         for _, g in ipairs(state.groups) do
           if enter(g.chain) then mv.group_scroll(g, dt, busy) end
           leave()
@@ -4022,6 +4037,8 @@ function FN.frame()
     r.ImGui_End(ctx)
   end
   r.ImGui_PopStyleColor(ctx, 2)
+  FN.busy_ui = r.ImGui_IsAnyItemActive(ctx) or r.ImGui_IsPopupOpen(ctx, "", r.ImGui_PopupFlags_AnyPopup())
+  state.LT.done()
   local dt = r.time_precise() - t0
   stats.n, stats.sum, stats.max = stats.n + 1, stats.sum + dt, math.max(stats.max, dt)
   if TEST and TEST.frame then TEST.frame(state, stats, drag, LOG) end
@@ -4062,10 +4079,12 @@ FXRACK.plain_rows, FXRACK.plain_x = FN.plain_rows, FN.plain_x
 FXRACK.add_tracker = FN.add_tracker
 FXRACK.link_ui = link_ui
 
-mv.run = TEST and TEST.error and function()
+mv.run = function()
+  if state.LT.skip() then r.defer(mv.run); return end
+  if not (TEST and TEST.error) then return FN.frame() end
   local ok, e = xpcall(FN.frame, debug.traceback)
   if not ok then TEST.error(e) end
-end or FN.frame
+end
 r.defer(mv.run)
 
 r.atexit(function() if state.APC and not FXRACK_LIVE then state.APC.quit() end end)

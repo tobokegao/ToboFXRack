@@ -908,6 +908,11 @@ return function(H)
     H.text(cx + S - 3, ("%.1f:1"):format(rt), 3, 0x8a97a3, cy + S - 6, "r")
   end
 
+
+  function C.tick(track, d, gr)
+    d.cd = BY[d.comp]
+    sample(track, d, gr, params(track, d.fx, d.comp), d.cd)
+  end
   function C.draw(track, d, x0, gr)
     local K = BY[d.comp]
     d.cd = K
