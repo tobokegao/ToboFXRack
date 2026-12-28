@@ -71,7 +71,7 @@ return function(H)
     if fx then
 
 
-      if typ < 1 or typ == 2 or K.upgrade(track, fx, true) then
+      if K.upgrade(track, fx, true) or typ < 1 or typ == 2 then
         local was = math.floor(r.TrackFX_GetParam(track, fx, H.mp(k, 0)) + 0.5)
         local fresh = r.TrackFX_GetParam(track, fx, H.mp(k, 12)) <= 1.5
 
@@ -101,6 +101,7 @@ return function(H)
         if typ == 7 and was ~= 7 and r.TrackFX_GetParam(track, fx, H.more().pp(k, 14)) < 1 and r.TrackFX_GetParam(track, fx, H.more().pp(k, 15)) >= 1 then
           r.TrackFX_SetParam(track, fx, H.more().pp(k, 15), 0)
         end
+        if was ~= typ and K.current(track, fx) then H.LK().kind_changed(track, fx, k, was, typ) end
         r.TrackFX_SetParam(track, fx, H.mp(k, 0), typ)
 
         if (was == 1 and typ == 7) or (was == 7 and typ == 1) then
@@ -161,7 +162,8 @@ return function(H)
 
 
 
-  local VER = 1000013
+
+  local VER = 1000014
   local tried = {}
   local function current(track, fx) return select(3, r.TrackFX_GetParamEx(track, fx, 16)) >= VER end
   K.current = current
@@ -379,11 +381,11 @@ return function(H)
     H.text(KX, c2, 1, H.INK, cy - 22 - 1.25, "c")
     if tr == 0 then
       local kv = { p = H.mp(k, 5), name = "Velocity" }
-      H.knob(KX, cy, H.knob_control(track, { fx = fx, name = name }, kv, KX, cy), H.WHITE)
+      H.knob_linked(KX, cy, H.knob_control(track, { fx = fx, name = name }, kv, KX, cy))
       H.text(KX, ("%d %%"):format(pct(r.TrackFX_GetParam(track, fx, H.mp(k, 5)))), 3, H.INK, cy + 18.5 - 0.5, "c")
     elseif tr == 1 then
       local kt = { p = H.mp(k, 15), name = "Threshold" }
-      H.knob(KX, cy, H.knob_control(track, { fx = fx, name = name }, kt, KX, cy), H.WHITE)
+      H.knob_linked(KX, cy, H.knob_control(track, { fx = fx, name = name }, kt, KX, cy))
       H.text(KX, ("%.1f dB"):format(r.TrackFX_GetParam(track, fx, H.mp(k, 15))), 3, H.INK, cy + 18.5 - 0.5, "c")
     elseif tr == 2 then
       H.rate_knob(track, fx, k, KX, cy, true, name)
@@ -405,7 +407,7 @@ return function(H)
 
       H.text(CX, "Length", 1, H.INK, cy - 22 - 1.25, "c")
       local kl = { p = H.mp(k, 26), name = "Gate length" }
-      H.knob(CX, cy, H.knob_control(track, { fx = fx, name = name }, kl, CX, cy), H.WHITE)
+      H.knob_linked(CX, cy, H.knob_control(track, { fx = fx, name = name }, kl, CX, cy))
       H.text(CX, ("%d %%"):format(pct(math.max(0.01, math.min(0.99, (r.TrackFX_GetParam(track, fx, H.mp(k, 26))))))), 3, H.INK, cy + 18.5 - 0.5, "c")
     elseif tr == 3 then
 
@@ -471,7 +473,7 @@ return function(H)
       if h2 and (h2 == 2) ~= sc then H.mod_set(track, k, 10, h2 == 2 and 1 or 0, h2 == 2 and "onset 3/4" or "onset 1/2") end
       H.text(KX, "Thresh", 1, H.INK, cy - 22 - 1.25, "c")
       local kt = { p = H.mp(k, 15), name = "Threshold" }
-      H.knob(KX, cy, H.knob_control(track, { fx = fx, name = name }, kt, KX, cy), H.WHITE)
+      H.knob_linked(KX, cy, H.knob_control(track, { fx = fx, name = name }, kt, KX, cy))
       H.text(KX, ("%.1f dB"):format(P(15)), 3, H.INK, cy + 18.5 - 0.5, "c")
     else
       H.text(KX, "Note", 1, 0x8fa2b0, cy - 22 - 1.25, "c")
@@ -488,7 +490,7 @@ return function(H)
       H.mod_knob(track, fx, H.mp(k, 22), GX, cy, gv, function(pos)
         local v = pos < 0.0005 and 0 or math.floor(pos * 1000 + 0.5) / 1000
         return v, v
-      end, name .. ": Glide")
+      end, name .. ": Glide", function(v) return v end)
       H.text(GX, gv <= 0.0005 and "Off" or ms_text(0.1 * 50000 ^ gv), 3, H.INK, cy + 18.5 - 0.5, "c")
     end
 
@@ -646,7 +648,7 @@ return function(H)
 
     head(SX, "Smooth")
     local ks = { p = H.mp(k, 6), name = "Smooth" }
-    H.knob(SX, cy, H.knob_control(track, { fx = fx, name = name }, ks, SX, cy), H.WHITE)
+    H.knob_linked(SX, cy, H.knob_control(track, { fx = fx, name = name }, ks, SX, cy))
     local sv = P(6)
     under(SX, sv < 0.0005 and "Off" or ms_text(0.1 * 50000 ^ sv))
   end
@@ -971,7 +973,7 @@ return function(H)
     if more then
       local function kn(x, j, label, txt)
         head(x, label)
-        H.knob(x, cy, H.knob_control(track, { fx = fx, name = name }, { p = sx(k, j), name = label }, x, cy), H.WHITE)
+        H.knob_linked(x, cy, H.knob_control(track, { fx = fx, name = name }, { p = sx(k, j), name = label }, x, cy))
         under(x, txt)
       end
       local sp = r.TrackFX_GetParam(track, fx, sx(k, 2))
@@ -1006,14 +1008,14 @@ return function(H)
     else
       head(KX, "Position")
       local kp = { p = sbase(k) + 1, name = "Position" }
-      H.knob(KX, cy, H.knob_control(track, { fx = fx, name = name }, kp, KX, cy), H.WHITE)
+      H.knob_linked(KX, cy, H.knob_control(track, { fx = fx, name = name }, kp, KX, cy))
       under(KX, ("%d %%"):format(math.floor(r.TrackFX_GetParam(track, fx, sbase(k) + 1) * 100 + 0.5)))
       H.text((LX + SX) / 2, "drag a + onto Position", 3, 0x5f7585, cy - 1, "c")
     end
     if md == 0 then
       head(LX, "Phase")
       local kph = { p = H.mp(k, 5), name = "Phase" }
-      H.knob(LX, cy, H.knob_control(track, { fx = fx, name = name }, kph, LX, cy), H.WHITE)
+      H.knob_linked(LX, cy, H.knob_control(track, { fx = fx, name = name }, kph, LX, cy))
       under(LX, ("%d deg"):format(math.floor(r.TrackFX_GetParam(track, fx, H.mp(k, 5)) * 360 + 0.5)))
     elseif md == 1 then
       local tr = math.floor(r.TrackFX_GetParam(track, fx, H.mp(k, 14)) + 0.5) == 1 and 2 or 1
@@ -1023,7 +1025,7 @@ return function(H)
       if tr == 2 then
         head(SX, "Thresh")
         local kt = { p = H.mp(k, 15), name = "Threshold" }
-        H.knob(SX, cy, H.knob_control(track, { fx = fx, name = name }, kt, SX, cy), H.WHITE)
+        H.knob_linked(SX, cy, H.knob_control(track, { fx = fx, name = name }, kt, SX, cy))
         under(SX, ("%.1f dB"):format(r.TrackFX_GetParam(track, fx, H.mp(k, 15))))
       end
     end

@@ -1,4 +1,4 @@
--- Tobo FX Rack 0.1.2 - Copyright (C) 2026 Tobokegao - AGPL-3.0 (see LICENSE and THIRD_PARTY_NOTICES.md)
+-- Tobo FX Rack 0.2.0 - Copyright (C) 2026 Tobokegao - AGPL-3.0 (see LICENSE and THIRD_PARTY_NOTICES.md)
 
 
 
@@ -809,7 +809,7 @@ do
     if not names then
       names = {}
       for _, f in ipairs({ "tobo_rack_mod", "tobo_rack_macros2", "tobo_rack_analyzer", "tobo_rack_finespec", "tobo_rack_reduction", "tobo_rack_lowspec", "tobo_rack_ottband", "tobo_rack_note",
-        "tobo_rack_bits", "tobo_rack_guard", "tobo_rack_xsel", "tobo_rack_xfade", "tobo_rack_stereo", "tobo_rack_recv", "tobo_rack_send", "fx_rack_meter", "tobo_rack_tracker", "tobo_rack_seq" }) do
+        "tobo_rack_bits", "tobo_rack_guard", "tobo_rack_xsel", "tobo_rack_xfade", "tobo_rack_stereo", "tobo_rack_recv", "tobo_rack_send", "tobo_rack_curves", "fx_rack_meter", "tobo_rack_tracker", "tobo_rack_seq" }) do
         local h = io.open(SCRIPT_DIR .. "jsfx/" .. f .. ".jsfx")
         if h then for l in h:lines() do local d = l:match("^desc:%s*(.-)%s*$"); if d then names[d] = "fx_rack_dock/" .. f .. ".jsfx" break end end h:close() end
       end
@@ -936,12 +936,14 @@ function FN.refresh()
   if track == state.track and sig == state.sig then return end
   state.track, state.sig, state.devs, state.mod, state.pend_sel = track, sig, {}, nil, nil
   state.mod2, state.pend_guard = nil, nil
+  state.mk = {}; for _, m in ipairs(FN.macros or {}) do m.mt = nil end
   local an_pre
   for fx = 0, r.TrackFX_GetCount(track) - 1 do
     if FN.is_mod_fx(track, fx) then
       state.mod = state.mod or fx
     elseif state.is_m2(track, fx) then
       state.mod2 = state.mod2 or fx
+    elseif state.LK and state.LK.is_cv(track, fx) then
     elseif state.is_an(track, fx) then
       local d = state.devs[#state.devs]
 
@@ -1214,17 +1216,19 @@ local function mod_of(track, fx, k)
     local hf, hp = FN.mod_home(track, fx, k.p)
     k.mh = hf and { fx = hf, p = hp } or false
 
-    k.rng, k.src, k.mode = nil, nil, nil
+    k.rng, k.src, k.mode, k.off = nil, nil, nil, nil
     if hf and FN.cfg(track, hf, "param." .. hp .. ".plink.active") == "1" then
-      local pre = "param." .. hp .. "."
       local b = base_get(track, hf, hp) or 0
-      local sc, of = tonumber(FN.cfg(track, hf, pre .. "plink.scale")) or 1, tonumber(FN.cfg(track, hf, pre .. "plink.offset")) or 0
+      local sc, bi, off = state.LK.get(track, hf, hp)
+      local of = bi and -0.5 or 0
+      local ef, ep, cv = state.LK.raw(track, hf, hp)
+      k.off = off or nil
       local function c01(x) return math.max(0, math.min(1, x)) end
       k.rng = { c01(b + sc * of), c01(b + sc * (1 + of)) }
-      k.src = { fx = tonumber(FN.cfg(track, hf, pre .. "plink.effect")), p = tonumber(FN.cfg(track, hf, pre .. "plink.param")), hf = hf, hp = hp }
+      k.src = { fx = ef, p = ep, hf = hf, hp = hp, cv = cv }
 
 
-      k.mode = state.remote_get(track, hf, hp) and "remote" or (of < -0.25 and "bi" or "mod")
+      k.mode = state.remote_get(track, hf, hp) and "remote" or (bi and "bi" or "mod")
       k.mh.remote = k.mode == "remote" or nil
     end
   end
@@ -1243,9 +1247,8 @@ function state.hl_scan(track)
   for _, d in ipairs(state.devs or {}) do
     if d.fx and d.guid then
       for p = 0, r.TrackFX_GetNumParams(track, d.fx) - 1 do
-        local pre = "param." .. p .. "."
-        if FN.cfg(track, d.fx, pre .. "plink.active") == "1" and tonumber(FN.cfg(track, d.fx, pre .. "plink.effect")) == hs.fx
-            and tonumber(FN.cfg(track, d.fx, pre .. "plink.param")) == hs.p then
+        local ef, ep = state.LK.plink(track, d.fx, p)
+        if ef == hs.fx and ep == hs.p then
           state.hl_set[d.guid] = true
           break
         end
@@ -1358,7 +1361,7 @@ local function knob_control(track, d, k, cx, cy)
       set_user(track, d.fx, k.p, mh, pv); v = nv; drag.v = pv
     end
   end
-  return v, mh and r.TrackFX_GetParamNormalized(track, d.fx, k.p) or nil
+  return v, mh and not k.off and r.TrackFX_GetParamNormalized(track, d.fx, k.p) or nil, k.rng
 end
 
 
@@ -2114,6 +2117,7 @@ end
 
 
 local macros = {}
+FN.macros = macros
 for i = 1, 16 do macros[i] = { p = (i - 1) % 8, name = "Macro " .. i } end
 
 
@@ -2189,6 +2193,17 @@ local function link_param(track, src, tfx, p, label)
   if not ok then r.ShowConsoleMsg("Tobo FX Rack: " .. err .. "\n"); return false end
   r.Undo_BeginBlock2(0); r.PreventUIRefresh(1)
   local top = FN.link_top(track, tfx, p)
+
+  local own = tfx == state.mod or tfx == state.mod2
+  if own and tfx == state.mod and not state.mod_up(track, tfx) then r.PreventUIRefresh(-1); r.Undo_EndBlock2(0, "Tobo FX Rack: link (failed)", -1); return false end
+  if own and state.LK.circle(track, src >= 24 and -1 or src >= 16 and (state.mod2 or -2) or state.mod or -2, src >= 16 and src < 24 and src - 16 or src, tfx, p) then
+    r.PreventUIRefresh(-1); r.Undo_EndBlock2(0, "Tobo FX Rack: link (failed)", -1); state.LK.refuse(); return false
+  end
+  if tfx == state.mod and p >= 250 and p < 254 then p = state.LK.depth_out(track, tfx, p - 250) end
+  if own then top = state.LK.top(track, tfx, p) end
+  if tfx == state.mod and p >= 17 and p < 145 and (p - 17) % 32 == 4 then
+    local k = (p - 17) // 32; local t = state.LK.tget(track, tfx, k); if t.marks < 2 then t.marks = t.marks + 2; state.LK.tset(track, tfx, k, t) end
+  end
   local tf, tp = FN.map_to_top(track, tfx, p)
 
 
@@ -2204,7 +2219,7 @@ local function link_param(track, src, tfx, p, label)
       modfx = r.TrackFX_AddByName(track, "JS:fx_rack_dock/tobo_rack_macros2.jsfx", false, -1000 - pos)
       if modfx >= 0 then
         r.TrackFX_Show(track, modfx, 2); state.mod2 = modfx
-        if tf >= modfx then tf = tf + 1 end
+        if tf < 0x1000000 and tf >= modfx then tf = tf + 1 end
       end
     end
   elseif tf and not modfx then
@@ -2217,6 +2232,7 @@ local function link_param(track, src, tfx, p, label)
   local pre = "param." .. tp .. "."
   local was = FN.cfg(track, tf, pre .. "mod.active") == "1" and base_get(track, tf, tp) or nil
   local base = was or r.TrackFX_GetParamNormalized(track, tf, tp)
+  if FN.cfg(track, tf, pre .. "plink.active") == "1" then state.LK.forget(track, tf, tp) end
   if not was then state.base_raw(track, tf, tp, base) end
 
   for k, v in pairs({ ["plink.active"] = 1, ["plink.effect"] = modfx, ["plink.param"] = src >= 24 and src - 8 or src >= 16 and src - 16 or src, ["plink.scale"] = top(base) - base,
@@ -2233,22 +2249,26 @@ end
 
 
 function FN.knob_link(track, d, k, cx, cy)
-  if not k.p or d.fx == state.mod or d.fx == state.mod2 then return end
+  if not k.p then return end
+
+  local own = d.fx == state.mod or d.fx == state.mod2
+  if own and not state.LK.takes(d.fx, k.p) then return end
   if TEST then state.knob_at = state.knob_at or {}; state.knob_at[d.fx .. ":" .. k.p] = { cx, cy } end
   if link_drag and hit_circle(cx, cy, k.hr and k.hr + 1 or 16) then
     link_drag.target = { d = { fx = d.fx, name = d.name or "" }, k = { p = k.p, name = k.name or "" } }
     r.ImGui_DrawList_AddCircle(dl, ox + u(cx), oy + u(cy), u(k.hr and k.hr + 1 or 16), col(INK), 0, 2 * LNp)
   end
-  if mouse.rpressed and not k.src and hit_circle(cx, cy, k.hr or 15) then
-    for _, x in ipairs(state.devs) do
-      if x.fx == d.fx then
-        for _, kn in ipairs(x.order or {}) do
-          if kn.p == k.p then kn.mt = nil; mod_of(track, x.fx, kn) end
-          if kn.p == k.p and kn.src then link_ui.open = { guid = x.guid, p = k.p }; mouse.rpressed = false; return end
-        end
-      end
-    end
+
+  if mouse.rpressed and not drag and not link_drag and hit_circle(cx, cy, k.hr or 15) and not (own and k.p < 8) then
+    mouse.rpressed = false
+    FN.link_menu(track, d.fx, k.p, own and state.LK.own_name(track, d.fx, k.p) or k.name)
   end
+end
+function FN.link_menu(track, fx, p, name)
+  local t = { p = p }
+  mod_of(track, fx, t)
+  if t.src then link_ui.open = { guid = r.TrackFX_GetFXGUID(track, fx), p = p, name = name }
+  else state.LK.with_open(track, fx, p, name) end
 end
 local function make_link(track, src, d, kn) return link_param(track, src, d.fx, kn.p, d.name .. ": " .. kn.name) end
 
@@ -2270,7 +2290,7 @@ function FN.learn_frame(track)
     local ok, ti2, ii, _, fx2, p2 = r.GetTouchedOrFocusedFX(0)
     if not ok or ti2 < 0 or ii >= 0 or (fx2 >= 0x1000000 and fx2 < 0x2000000) then return end
     local tt = r.GetTrack(0, ti2)
-    if not tt or FN.is_mod_fx(tt, fx2) or is_level_fx(tt, fx2) or state.xl.is_recv(tt, fx2) or state.xl.is_send(tt, fx2) then return end
+    if not tt or FN.is_mod_fx(tt, fx2) or state.LK.is_cv(tt, fx2) or is_level_fx(tt, fx2) or state.xl.is_recv(tt, fx2) or state.xl.is_send(tt, fx2) then return end
     local _, fn = r.TrackFX_GetFXName(tt, fx2, ""); local _, pn = r.TrackFX_GetParamName(tt, fx2, p2, "")
 
     if learn.src >= 16 then state.xl.msg = { t = r.time_precise(), text = learn.src >= 24 and "Tracker M: this track only" or "Macro 9-16: this track only" }; learn = nil; return end
@@ -2278,17 +2298,15 @@ function FN.learn_frame(track)
     if state.xl.link(track, learn.src, tt, fx2, p2, carrier, fn:gsub("^%w+: ", "") .. ": " .. pn) then learn = nil end
     return
   end
-  if FN.is_mod_fx(track, fxi) or state.is_m2(track, fxi) or is_level_fx(track, fxi) or state.is_note(track, fxi) then return end
+  if FN.is_mod_fx(track, fxi) or state.is_m2(track, fxi) or state.LK.is_cv(track, fxi) or is_level_fx(track, fxi) or state.is_note(track, fxi) then return end
   local _, fn = r.TrackFX_GetFXName(track, fxi, ""); local _, pn = r.TrackFX_GetParamName(track, fxi, pi, "")
   if link_param(track, learn.src, fxi, pi, fn:gsub("^%w+: ", "") .. ": " .. pn) then learn = nil end
 end
 local function set_range(track, s, lo, hi)
-  local pre = "param." .. s.hp .. "."
 
-  local bi = (tonumber(FN.cfg(track, s.hf, pre .. "plink.offset")) or 0) < -0.25
+  local _, bi, off = state.LK.get(track, s.hf, s.hp)
   base_set(track, s.hf, s.hp, bi and (lo + hi) / 2 or lo)
-  r.TrackFX_SetNamedConfigParm(track, s.hf, pre .. "plink.scale", tostring(hi - lo))
-  r.TrackFX_SetNamedConfigParm(track, s.hf, pre .. "plink.offset", bi and "-0.5" or "0")
+  state.LK.put(track, s.hf, s.hp, hi - lo, bi, off)
 end
 
 
@@ -2301,19 +2319,17 @@ end
 
 
 function state.link_mode(track, s, mode, name)
-  local pre = "param." .. s.hp .. "."
   local b = base_get(track, s.hf, s.hp) or r.TrackFX_GetParamNormalized(track, s.hf, s.hp)
-  local sc = tonumber(FN.cfg(track, s.hf, pre .. "plink.scale")) or 1
-  local was_bi = (tonumber(FN.cfg(track, s.hf, pre .. "plink.offset")) or 0) < -0.25
+  local sc, was_bi, off = state.LK.get(track, s.hf, s.hp)
   r.Undo_BeginBlock2(0)
   if mode == "bi" then
     if not was_bi then
       base_set(track, s.hf, s.hp, b + sc / 2)
-      r.TrackFX_SetNamedConfigParm(track, s.hf, pre .. "plink.offset", "-0.5")
+      state.LK.put(track, s.hf, s.hp, sc, true, off)
     end
   else
     if was_bi then base_set(track, s.hf, s.hp, b - sc / 2) end
-    r.TrackFX_SetNamedConfigParm(track, s.hf, pre .. "plink.offset", "0")
+    state.LK.put(track, s.hf, s.hp, sc, false, off)
   end
   r.GetSetMediaTrackInfo_String(track, FN.rmt_key(track, s.hf, s.hp), mode == "remote" and "1" or "", true)
   r.Undo_EndBlock2(0, "Tobo FX Rack: " .. (name or "") .. ": " .. ({ mod = "Mod", bi = "Mod +-", remote = "Remote" })[mode], -1)
@@ -2323,6 +2339,7 @@ local function unlink(track, s, label)
   r.Undo_BeginBlock2(0)
   local base = base_get(track, s.hf, s.hp) or r.TrackFX_GetParamNormalized(track, s.hf, s.hp)
   local braw = tonumber(FN.cfg(track, s.hf, pre .. "mod.baseline"))
+  state.LK.forget(track, s.hf, s.hp)
   r.TrackFX_SetNamedConfigParm(track, s.hf, pre .. "plink.active", "0")
   r.GetSetMediaTrackInfo_String(track, FN.rmt_key(track, s.hf, s.hp), "", true)
 
@@ -2337,7 +2354,7 @@ local function unlink(track, s, label)
 end
 
 state.xl = dofile(SCRIPT_DIR .. "xlink.lua")({ is_mod_fx = FN.is_mod_fx, install_fx = FN.install_fx, MOD_NAME = MOD_NAME,
-  map_to_top = FN.map_to_top, cfg = FN.cfg, base_get = base_get, base_set = base_set, state = state, unlink = unlink })
+  map_to_top = FN.map_to_top, cfg = FN.cfg, target = function(...) return state.LK.target_name(...) end, base_get = base_get, base_set = base_set, state = state, unlink = unlink })
 function FN.macro_panel(track, x0)
   local W, nm = state.macro_w(track), state.n_macros(track)
   box(x0, M, W, PH, WHITE); header(x0, W, INK)
@@ -2356,14 +2373,14 @@ function FN.macro_panel(track, x0)
     local dm = { fx = state.macro_fx(i), name = "Macro", guid = "macros" }
     local cx = x0 + (uni and 4 or 8) + CW / 2 + ((i - 1) % 4 + (i > 8 and 4 or 0)) * CW
     local cy = M + (uni and 52.5 or 49) + (((i - 1) % 8) // 4) * (uni and 51.5 or 56)
-    local v = 0
-    if dm.fx then v = knob_control(track, dm, k, cx, cy) end
+    local v, live = 0, nil
+    if dm.fx then v, live = knob_control(track, dm, k, cx, cy) end
 
     state.macro_pos = state.macro_pos or {}; state.macro_pos[i] = { cx, cy }
     if dm.fx and mouse.over and not drag and not link_drag and hit_circle(cx, cy, 20) then state.hsrc = { fx = dm.fx, p = i <= 8 and i - 1 or i - 9 } end
     if uni then text(cx, k.name:match("^Macro %d+$") and k.name:upper() or k.name, 3, INK, cy - 22, "c")
     else text(cx, k.name, 1, INK, cy - 22 - 1.25, "c") end
-    knob(cx, cy, v, WHITE)
+    knob(cx, cy, v, WHITE, live, live and k.rng or nil)
     text(cx, ("%d%%"):format(math.floor(v * 100 + 0.5)), 3, INK, cy + 18.5 - 0.5, "c")
 
     local xv, xr = state.V.excluded(track, "v", i), state.V.excluded(track, "r", i)
@@ -2459,6 +2476,8 @@ local BEATS = { 0.125, 1 / 6, 0.25, 1 / 3, 0.5, 2 / 3, 1, 4 / 3, 2, 4, 8, 16 }
 function FN.hz_of(pos) return 0.01 * 2000 ^ pos end
 function FN.pos_of_hz(hz) return math.log(math.max(0.01, hz) / 0.01) / math.log(2000) end
 
+
+function FN.knob_linked(cx, cy, v, live, rng) knob(cx, cy, v, WHITE, live, live and rng or nil) end
 function FN.pale_box(x, y, w, h)
   FN.rrect(u(x), u(y), u(x + w) - u(x), u(y + h) - u(y), u(4), PALE)
   FN.rrect(u(x) + LNp, u(y) + LNp, u(x + w) - u(x) - 2 * LNp, u(y + h) - u(y) - 2 * LNp, u(4) - LNp, WHITE)
@@ -2487,10 +2506,27 @@ end
 
 
 
-local function mod_knob(track, mfx, p, cx, cy, pos, to, name)
-  if mouse.pressed and not drag and hit_circle(cx, cy, 15) then
-    drag = { fx = mfx, p = p, v0 = pos, v = r.TrackFX_GetParamNormalized(track, mfx, p), y0 = mouse.y, shift = mouse.shift,
-      mh = nil, name = name, pos = pos, own = true }
+
+local function mod_knob(track, mfx, p, cx, cy, pos, to, name, lk, top)
+  local mine = drag and drag.own and drag.fx == mfx and drag.p == p and drag.name == name
+  local mh, k2, live, rng
+  if lk then
+    state.mk = state.mk or {}
+    k2 = state.mk[p] or { p = p, name = (name:gsub("^.*: ", "")) }; state.mk[p] = k2
+    FN.knob_link(track, { fx = mfx, name = "MOD" }, k2, cx, cy)
+    mh = mine and drag.mh or mod_of(track, mfx, k2)
+    if mh then
+      pos = lk(get_user(track, mfx, p, mh))
+      if not k2.off then live = lk(r.TrackFX_GetParamNormalized(track, mfx, p)); rng = k2.rng and { lk(k2.rng[1]), lk(k2.rng[2]) } end
+    end
+    local hs = state.hsrc
+    if hs and k2.src and k2.src.fx == hs.fx and k2.src.p == hs.p then r.ImGui_DrawList_AddCircleFilled(dl, ox + u(cx), oy + u(cy), u(16), col(0xffd7b9), 0) end
+  end
+  local function now_() local v = r.TrackFX_GetParamNormalized(track, mfx, p); return top and math.floor(v * top + 0.5) / top or v end
+  if mouse.pressed and not drag and hit_circle(cx, cy, 15) and not (mh and mh.remote) then
+    drag = { fx = mfx, p = p, v0 = pos, v = now_(), y0 = mouse.y, shift = mouse.shift,
+      mh = mh or nil, name = name, pos = pos, own = true }
+    if mh then drag.v = get_user(track, mfx, p, mh) end
     mouse.pressed = false
   end
 
@@ -2500,30 +2536,59 @@ local function mod_knob(track, mfx, p, cx, cy, pos, to, name)
     if np < 0 or np > 1 then np = math.max(0, math.min(1, np)); drag.v0, drag.y0 = np, mouse.y end
     local nv, shown = to(np)
     drag.pos = shown or np
-    if math.abs(nv - drag.v) > 1e-7 then
+    if math.abs(nv - drag.v) > (top and 0.5 / top or 1e-7) then
       drag.moved = true; drag.v = nv
-      r.TrackFX_SetParamNormalized(track, mfx, p, nv)
+      if drag.mh then set_user(track, mfx, p, drag.mh, nv) else r.TrackFX_SetParamNormalized(track, mfx, p, nv) end
     end
     pos = drag.pos
   end
-  knob(cx, cy, pos, WHITE)
+  knob(cx, cy, pos, WHITE, live, rng)
 end
+
+
 
 
 function state.xget(track, mfx, k)
-  local v = math.floor((r.TrackFX_GetParam(track, mfx, 250 + k)) + 0.5)
-  return v % 101, (v // 101) % 101, math.min(100, v // 10201)
+  local t = state.LK.tget(track, mfx, k)
+  local v = t.lo
+  local d = math.floor(v % 101)
+  if t.marks % 2 == 1 then d = math.floor(r.TrackFX_GetParam(track, mfx, mp(k, 13)) * 100 + 0.5) end
+  return d, math.floor((v // 101) % 101), math.floor(math.min(100, v // 10201)), t
 end
 function state.xknob(track, mfx, k, which, cx, cy, name)
-  local d, dl, mx = state.xget(track, mfx, k)
+  local d, dl, mx, t = state.xget(track, mfx, k)
   local cur = which == "depth" and d or which == "delay" and dl or mx
+  if which == "depth" and t.marks % 2 == 1 then
+    state.mk = state.mk or {}
+    local key = "depth" .. k
+    state.mk[key] = state.mk[key] or { p = mp(k, 13), name = "Depth" }
+    local v, live, rng = knob_control(track, { fx = mfx, name = name }, state.mk[key], cx, cy)
+    knob(cx, cy, v, WHITE, live, live and rng or nil)
+    return cur
+  end
+  if which == "depth" then FN.knob_link(track, { fx = mfx, name = "MOD" }, { p = 250 + k, name = "Depth" }, cx, cy) end
   mod_knob(track, mfx, 250 + k, cx, cy, cur / 100, function(pos)
     local n = math.floor(pos * 100 + 0.5)
-    local a, b, c = d, dl, mx
+    local a, b, c = math.floor(t.lo % 101), dl, mx
     if which == "depth" then a = n elseif which == "delay" then b = n else c = n end
-    return (a + 101 * b + 10201 * c) / 1030301, n / 100
-  end, name .. ": " .. which)
+    local q = {}; for x, y in pairs(t) do q[x] = y end
+    q.lo = a + 101 * b + 10201 * c
+    return state.LK.tpack(q) / state.LK.PTOP, n / 100
+  end, name .. ": " .. which, nil, state.LK.PTOP)
   return cur
+end
+
+function state.tknob(track, mfx, k, which, cx, cy, name)
+  local t = state.LK.tget(track, mfx, k)
+  local n0, n1 = which == "sw" and -50 or 0, which == "sw" and 50 or 47
+  mod_knob(track, mfx, 250 + k, cx, cy, (t[which] - n0) / (n1 - n0), function(pos)
+    local n = math.floor(n0 + pos * (n1 - n0) + 0.5)
+    local q = {}; for x, y in pairs(t) do q[x] = y end
+    q[which] = n
+    return state.LK.tpack(q) / state.LK.PTOP, (n - n0) / (n1 - n0)
+  end, name .. ": " .. ({ sw = "Swing", dl = "Delay", fd = "Fade-in" })[which], nil, state.LK.PTOP)
+  if which == "sw" then return t.sw == 0 and "0 %" or ("%+d %%"):format(math.floor(t.sw * 2)) end
+  return state.LK.ms_text(t[which])
 end
 
 
@@ -2773,14 +2838,14 @@ function mv.rate_knob(track, mfx, k, cx, cy, sync, name)
     mod_knob(track, mfx, mp(k, 4), cx, cy, (bi - 1) / (#BEATS - 1), function(pos)
       local j = math.floor(pos * (#BEATS - 1) + 0.5) + 1
       return (BEATS[j] - 0.0625) / (16 - 0.0625), (j - 1) / (#BEATS - 1)
-    end, name .. ": Rate")
+    end, name .. ": Rate", state.LK.warp(track, mfx, mp(k, 4)).fwd)
   else
     mod_knob(track, mfx, mp(k, 3), cx, cy, FN.pos_of_hz(r.TrackFX_GetParam(track, mfx, mp(k, 3))), function(pos)
 
       local hz = FN.hz_of(pos)
       hz = hz < 1 and math.floor(hz * 1000 + 0.5) / 1000 or math.floor(hz * 100 + 0.5) / 100
       return (math.max(0.01, math.min(20, hz)) - 0.01) / (20 - 0.01)
-    end, name .. ": Rate")
+    end, name .. ": Rate", state.LK.warp(track, mfx, mp(k, 3)).fwd)
   end
 end
 
@@ -2831,6 +2896,7 @@ function FN.mod_panel(track, x0) FN.mod_panel0(track, x0); FN.wc, FN.caps = nil,
 function FN.mod_panel0(track, x0)
   box(x0, M, MODW, PH, WHITE); header(x0, MODW, INK)
   text(x0 + 9, "MOD", 1, WHITE, M + 8.5 - 1.5)
+  state.LK.header(track, x0, MODW)
   local uni = FN.uni
   if uni then FN.view_cell(x0 + 114, M + 22, 160, 128); FN.caps = true end
   local mfx = state.mod
@@ -2906,7 +2972,7 @@ function FN.mod_panel0(track, x0)
   local ex, ew = x0 + (uni and 122 or 120), 144
   if uni then FN.wc = true end
 
-  mv.K.type_button(track, k, typ, ex, M + mv.Y[1], typ == 7 and 44 or (typ == 1 or typ == 2 or typ == 3 or typ == 5 or typ == 8) and 56 or ew, 13)
+  mv.K.type_button(track, k, typ, ex, M + mv.Y[1], typ == 7 and 44 or typ == 1 and 48 or (typ == 2 or typ == 3 or typ == 5 or typ == 8) and 56 or ew, 13)
   FN.view_cell(ex, M + mv.Y[2], ew, mv.Y[3])
   if typ == 0 or not mfx then
     text(ex + ew / 2, "choose a kind above", 3, 0x5f7585, M + mv.Y[2] + mv.Y[3] / 2, "c")
@@ -2962,17 +3028,19 @@ function FN.mod_panel0(track, x0)
     local sync = P(k, 2) >= 0.5
     local h2 = choice_row(ex + 96, M + 79, 48, 14, { "Hz", "Beat" }, sync and 2 or 1, { true, true })
     if h2 and (h2 == 2) ~= sync then mod_set(track, k, 2, h2 == 2 and 1 or 0, h2 == 2 and "beat" or "Hz"); sync = h2 == 2 end
-    for i, nm in ipairs({ "Rate", "Steps", "Smooth" }) do text(ex + 24 + (i - 1) * 48, nm, 1, INK, cy - 22 - 1.25, "c") end
-    mv.rate_knob(track, mfx, k, ex + 24, cy, sync, name)
-    text(ex + 24, rate_text(k), 3, INK, cy + 18.5 - 0.5, "c")
-    mod_knob(track, mfx, mp(k, 11), ex + 72, cy, (n - 1) / 63, function(pos)
+    for i, nm in ipairs({ "Rate", "Steps", "Smooth", "Swing" }) do text(ex + 18 + (i - 1) * 36, nm, 1, INK, cy - 22 - 1.25, "c") end
+    mv.rate_knob(track, mfx, k, ex + 18, cy, sync, name)
+    text(ex + 18, rate_text(k), 3, INK, cy + 18.5 - 0.5, "c")
+    mod_knob(track, mfx, mp(k, 11), ex + 54, cy, (n - 1) / 63, function(pos)
       local m = math.floor(pos * 63 + 0.5) + 1
       return (m - 1) / 63, (m - 1) / 63
-    end, name .. ": Steps")
-    text(ex + 72, tostring(n), 3, INK, cy + 18.5 - 0.5, "c")
+    end, name .. ": Steps", function(v) return v end)
+    text(ex + 54, tostring(n), 3, INK, cy + 18.5 - 0.5, "c")
     local ksm = { p = mp(k, 6), name = "Smooth" }
-    knob(ex + 120, cy, knob_control(track, { fx = mfx, name = name }, ksm, ex + 120, cy), WHITE)
-    text(ex + 120, ("%d %%"):format(math.floor(P(k, 6) * 100 + 0.5)), 3, INK, cy + 18.5 - 0.5, "c")
+    local sv, sl, sr = knob_control(track, { fx = mfx, name = name }, ksm, ex + 90, cy)
+    knob(ex + 90, cy, sv, WHITE, sl, sl and sr)
+    text(ex + 90, ("%d %%"):format(math.floor(P(k, 6) * 100 + 0.5)), 3, INK, cy + 18.5 - 0.5, "c")
+    text(ex + 126, state.tknob(track, mfx, k, "sw", ex + 126, cy, name), 3, INK, cy + 18.5 - 0.5, "c")
     return
   end
   if typ == 2 then
@@ -3010,16 +3078,17 @@ function FN.mod_panel0(track, x0)
 
       local _, lo_, hi_ = r.TrackFX_GetParamEx(track, mfx, mp(k, 7))
       return (ms - lo_) / (hi_ - lo_)
-    end, name .. ": Attack")
+    end, name .. ": Attack", function(v) return math.max(0, math.min(1, mv.pos_of_ms(0.1 + v * 4999.9, 0.1, 500))) end)
     local at = P(k, 7)
     text(ex + 24, at < 10 and ("%.1f ms"):format(at) or ("%d ms"):format(math.floor(at + 0.5)), 3, INK, cy + 18.5 - 0.5, "c")
     mod_knob(track, mfx, mp(k, 8), ex + 72, cy, mv.pos_of_ms(P(k, 8), 1, 5000), function(pos)
       local ms = math.floor(mv.ms_of(pos, 1, 5000) + 0.5)
       return (ms - 1) / (5000 - 1)
-    end, name .. ": Release")
+    end, name .. ": Release", function(v) return mv.pos_of_ms(1 + v * 4999, 1, 5000) end)
     text(ex + 72, ("%d ms"):format(math.floor(P(k, 8) + 0.5)), 3, INK, cy + 18.5 - 0.5, "c")
     local kg = { p = mp(k, 9), name = "Gain" }
-    knob(ex + 120, cy, knob_control(track, { fx = mfx, name = name }, kg, ex + 120, cy), WHITE)
+    local gv, gl, gr = knob_control(track, { fx = mfx, name = name }, kg, ex + 120, cy)
+    knob(ex + 120, cy, gv, WHITE, gl, gl and gr)
     text(ex + 120, ("%+.1f dB"):format(P(k, 9)), 3, INK, cy + 18.5 - 0.5, "c")
     return
   end
@@ -3028,46 +3097,67 @@ function FN.mod_panel0(track, x0)
 end
 function FN.link_popup(track)
   if link_ui.open then r.ImGui_OpenPopup(ctx, "link"); link_ui.cur, link_ui.open = link_ui.open, nil end
-  popup_style(true)
+  popup_style(true); state.LK.testpos()
   local shown = r.ImGui_BeginPopup(ctx, "link")
   if not shown then popup_style(false); return end
   r.ImGui_PushFont(ctx, fonts[1], SZ[1])
   local c = link_ui.cur
+  local LK = state.LK
   local d, kn
   for _, x in ipairs(state.devs) do if x.guid == c.guid then d = x end end
   if d then for _, x in ipairs(d.order) do if x.p == c.p then kn = x end end end
+  if not kn then
+    local fx = LK.fx_of(track, c.guid)
+    if fx then d = { fx = fx }; c.kn = c.kn or { p = c.p, name = c.name or LK.target_name(track, fx, c.p) }; kn = c.kn end
+  end
+  if kn then mod_of(track, d.fx, kn) end
   local s = kn and kn.src
   if s then
     local pdl = r.ImGui_GetWindowDrawList(ctx)
-    local wx, wy = r.ImGui_GetWindowPos(ctx)
-    local ww = r.ImGui_GetWindowWidth(ctx)
-    local title = FN.src_name(track, s) .. "  ->  " .. kn.name
-    r.ImGui_DrawList_AddRectFilled(pdl, wx, wy, wx + ww, wy + u(16), col(INK), u(4), r.ImGui_DrawFlags_RoundCornersTop())
-    local _, th = r.ImGui_CalcTextSize(ctx, title)
-    r.ImGui_DrawList_AddText(pdl, wx + u(8), wy + (u(16) - th) // 2, col(WHITE), title)
-    r.ImGui_SetCursorPosY(ctx, u(16) + u(8))
+    LK.title(pdl, FN.src_name(track, s) .. "  ->  " .. (c.name or kn.name))
+    if LK.pill(pdl, "lkon", kn.off and "Off" or "On", u(32), not kn.off, BLUE) then LK.set_on(track, s, kn.off, kn.name); kn.mt = nil end
 
 
-    for i, m in ipairs({ { "mod", "Mod" }, { "bi", "Mod +-" }, { "remote", "Remote" } }) do
-      if i > 1 then r.ImGui_SameLine(ctx, 0, u(4)) end
-      if pill(pdl, "mode" .. m[1], m[2], u(58), kn.mode == m[1], BLUE) and kn.mode ~= m[1] then
+    for _, m in ipairs({ { "mod", "Mod" }, { "bi", "Mod +-" }, { "remote", "Remote" } }) do
+      r.ImGui_SameLine(ctx, 0, u(4))
+      if LK.pill(pdl, "mode" .. m[1], m[2], u(50), kn.mode == m[1], BLUE) and kn.mode ~= m[1] then
         state.link_mode(track, s, m[1], kn.name); kn.mt = nil; mod_of(track, d.fx, kn)
       end
     end
     local lo, hi = kn.rng[1], kn.rng[2]
+    local wp = LK.warp(track, s.hf, s.hp)
+    local function f(x) return wp and wp.fwd(x) or x end
 
-    local ch1, nlo, done1 = FN.bar_control(pdl, "lo", lo, u(150))
-    r.ImGui_SameLine(ctx, 0, u(6)); FN.row_text(pdl, "at macro 0", INK)
-    local ch2, nhi, done2 = FN.bar_control(pdl, "hi", hi, u(150))
+    local ch1, nlo, done1 = LK.bar(pdl, "lo", f(lo), u(140), wp and wp.txt(lo))
+    r.ImGui_SameLine(ctx, 0, u(6)); FN.row_text(pdl, "at 0 %", INK)
+    local ch2, nhi, done2 = LK.bar(pdl, "hi", f(hi), u(140), wp and wp.txt(hi))
     r.ImGui_SameLine(ctx, 0, u(6)); FN.row_text(pdl, "at the top", INK)
     if ch1 or ch2 then
-      lo, hi = ch1 and nlo or lo, ch2 and nhi or hi
+      lo, hi = ch1 and (wp and wp.inv(nlo) or nlo) or lo, ch2 and (wp and wp.inv(nhi) or nhi) or hi
       set_range(track, s, lo, hi); kn.rng = { lo, hi }; kn.mt = nil
     end
     if done1 or done2 then
       r.Undo_BeginBlock2(0); set_range(track, s, lo, hi); r.Undo_EndBlock2(0, "Tobo FX Rack: range " .. kn.name, -1)
     end
-    if pill(pdl, "unlink", "Unlink", u(56), false, INK) then unlink(track, s, kn.name); r.ImGui_CloseCurrentPopup(ctx) end
+
+    local act
+    if LK.curve_can(s) then
+      if s.cv then
+        LK.curve_box(pdl, track, s.cv, u(194), u(96), s.fx < r.TrackFX_GetCount(track) and (r.TrackFX_GetParam(track, s.cv.fx, 16 + s.cv.slot)) or nil)
+        for i, sh in ipairs(LK.SHAPES) do
+          if (i - 1) % 4 > 0 then r.ImGui_SameLine(ctx, 0, u(4)) end
+          if LK.pill(pdl, "shape" .. i, sh[1], u(45.5), false, BLUE) then
+            r.Undo_BeginBlock2(0); LK.write(track, s.cv, sh[2]); r.Undo_EndBlock2(0, "Tobo FX Rack: link curve " .. sh[1], -1)
+          end
+        end
+      end
+      if LK.pill(pdl, "curveon", s.cv and "Remove curve" or "Add curve", u(80), false, BLUE) then act = s.cv and "cvoff" or "cvon" end
+      r.ImGui_SameLine(ctx, 0, u(4))
+    end
+    if LK.pill(pdl, "unlink", "Unlink", u(56), false, INK) then act = "unlink" end
+    if act == "cvon" then LK.curve_add(track, s.hf, s.hp); kn.mt = nil
+    elseif act == "cvoff" then LK.curve_remove(track, s.hf, s.hp); kn.mt = nil
+    elseif act then unlink(track, s, kn.name); r.ImGui_CloseCurrentPopup(ctx) end
   else
     r.ImGui_Text(ctx, "not linked")
   end
@@ -3138,6 +3228,34 @@ state.DK = dofile(SCRIPT_DIR .. "duck.lua")({
   mp = mp, ctx = function() return ctx end, popup_style = popup_style, font = function() return fonts[1] end, size = function() return SZ[1] end,
   mod_fx = function(track) for i = 0, r.TrackFX_GetCount(track) - 1 do if FN.is_mod_fx(track, i) then return i end end end,
 })
+
+do
+  local T = { TEST = TEST, state = state, cfg = FN.cfg, install = FN.install_fx, is_mod_fx = FN.is_mod_fx, u = u, M = M, ctx = function() return ctx end,
+    ox = function() return ox end, oy = function() return oy end, Z = function() return Z end, LNp = function() return LNp end, col = col, curve = FN.curve,
+    INK = INK, WHITE = WHITE, PALE = PALE, BLUE = BLUE, ORANGE = ORANGE, box = box, label_box = label_box, mouse = mouse, hit_rect = hit_rect,
+    busy = function() return drag ~= nil or reorder ~= nil or link_drag ~= nil end,
+    pill = pill, bar = function(...) return FN.bar_control(...) end, row_text = FN.row_text, popup_style = popup_style, font = function() return fonts[1] end, size = function() return SZ[1] end,
+    unlink = unlink, set_range = set_range, base_get = base_get, src_name = FN.src_name, clean_name = FN.clean_name, link_param = link_param,
+    fresh = function() state.sig = ""; for _, m in ipairs(macros) do m.mt = nil end end,
+    set_type = function(...) return mv.K.set_type(...) end, kind_name = function(i) return mv.K.NAMES[i + 1] end, upgrade = function(...) return mv.K.upgrade(...) end,
+    select_mod = function(k) mod_sel = k end, selected = function() return mod_sel end,
+    n_macros = function(t) return state.n_macros(t) end, macro_name = function(i) return macros[i].name end,
+    hz_of = FN.hz_of, pos_of_hz = FN.pos_of_hz, BEATS = BEATS, beats_label = beats_label,
+    open_link = function(guid, p, name) link_ui.open = { guid = guid, p = p, name = name } end,
+    preset_open = function(X, Y) state.MP.open(X, Y) end,
+
+    user_value = function(track, fx, p)
+      local hf, hp = FN.mod_home(track, fx, p)
+      if hf then local _, mn, mx = r.TrackFX_GetParamEx(track, fx, p); return mn + (base_get(track, hf, hp) or 0) * (mx - mn) end
+      return (r.TrackFX_GetParam(track, fx, p))
+    end,
+    user_set = function(track, fx, p, v)
+      local hf, hp = FN.mod_home(track, fx, p)
+      if hf then local _, mn, mx = r.TrackFX_GetParamEx(track, fx, p); base_set(track, hf, hp, (v - mn) / (mx - mn)) else r.TrackFX_SetParam(track, fx, p, v) end
+    end }
+  state.LK = dofile(SCRIPT_DIR .. "link_more.lua")(T)
+  state.MP = dofile(SCRIPT_DIR .. "mod_preset.lua")(T)
+end
 
 state.APC = dofile(SCRIPT_DIR .. "apc_dev.lua")({
   test = TEST and TEST.apc,
@@ -3328,20 +3446,21 @@ mv.K = dofile(SCRIPT_DIR .. "mod_kinds.lua")({ mY = mv.Y, ONC = ONC,
   u = u, M = M, Z = function() return Z end, ox = function() return ox end, oy = function() return oy end,
   dl = function() return dl end, ctx = function() return ctx end, col = col, mouse = mouse, LNp = function() return LNp end, curve = FN.curve, lwidth = FN.lwidth,
   INK = INK, PALE = PALE, BLUE = BLUE, WHITE = WHITE, ORANGE = ORANGE, box = box, label_box = label_box, text = text,
-  knob = knob, knob_control = knob_control, mod_knob = mod_knob, rate_knob = mv.rate_knob, hit_rect = hit_rect,
+  knob = knob, knob_control = knob_control, knob_linked = FN.knob_linked, mod_knob = mod_knob, rate_knob = mv.rate_knob, hit_rect = hit_rect,
   choice_row = choice_row, mod_set = mod_set, ensure_mod = ensure_mod, mp = mp, beats_label = beats_label,
   popup_style = popup_style, pill = pill, install = FN.install_fx, now = function(k) return mv.now[k + 1] end,
   busy = function() return drag ~= nil or reorder ~= nil or link_drag ~= nil end,
   mod_type = function(track, k) return state.mod and math.floor(r.TrackFX_GetParam(track, state.mod, mp(k, 0)) + 0.5) or 0 end,
   on_type_changed = function(k) mod_hist[k + 1] = {} end, hist_line = hist_line,
   mod_fx = function() return state.mod end, bar = function(...) return FN.bar_control(...) end,
-  more = function() return mv.N end,
+  more = function() return mv.N end, LK = function() return state.LK end,
 })
+state.mod_up = mv.K.upgrade
 
 mv.N = dofile(SCRIPT_DIR .. "mod_more.lua")({ mY = mv.Y, ONC = ONC,
   u = u, M = M, ox = function() return ox end, oy = function() return oy end, dl = function() return dl end, ctx = function() return ctx end,
   col = col, mouse = mouse, LNp = function() return LNp end, INK = INK, PALE = PALE, BLUE = BLUE, WHITE = WHITE,
-  box = box, label_box = label_box, text = text, knob = knob, knob_control = knob_control, mod_knob = mod_knob, hit_rect = hit_rect,
+  box = box, label_box = label_box, text = text, knob = knob, knob_control = knob_control, knob_linked = FN.knob_linked, mod_knob = mod_knob, hit_rect = hit_rect,
   choice_row = choice_row, mod_set = mod_set, mp = mp, popup_style = popup_style, pill = pill, hist_line = hist_line,
   busy = function() return drag ~= nil or reorder ~= nil or link_drag ~= nil end,
 })
@@ -3350,9 +3469,9 @@ mv.L = dofile(SCRIPT_DIR .. "lfo_more.lua")({ mY = mv.Y, ONC = ONC,
   u = u, M = M, PH = PH, ox = function() return ox end, oy = function() return oy end, dl = function() return dl end,
   col = col, LNp = function() return LNp end, curve = FN.curve, lwidth = FN.lwidth, INK = INK, PALE = PALE, BLUE = BLUE, WHITE = WHITE, ORANGE = ORANGE,
   box = box, header = header, label_box = label_box, text = text, knob = knob, choice_row = choice_row,
-  Z = function() return Z end, mouse = mouse, hit_rect = hit_rect, knob_control = knob_control, rate_knob = mv.rate_knob,
+  Z = function() return Z end, mouse = mouse, hit_rect = hit_rect, knob_control = knob_control, knob_linked = FN.knob_linked, rate_knob = mv.rate_knob,
   mod_set = mod_set, mp = mp, beats_label = beats_label, now = function(k) return mv.now[k + 1] end,
-  xknob = function(...) return state.xknob(...) end, ctx = function() return ctx end, popup_style = popup_style,
+  xknob = function(...) return state.xknob(...) end, tknob = function(...) return state.tknob(...) end, ctx = function() return ctx end, popup_style = popup_style,
   busy = function() return drag ~= nil or reorder ~= nil or link_drag ~= nil end,
   upgrade = function(track, fx) return mv.K.upgrade(track, fx) end,
   more = function() return mv.N end,
@@ -3371,7 +3490,7 @@ state.ZN = dofile(SCRIPT_DIR .. "xzone.lua")({
 state.V = dofile(SCRIPT_DIR .. "macro_var.lua")({
   u = u, M = M, PH = PH, GAP = GAP, TEST = TEST, state = state, ctx = function() return ctx end, mouse = mouse,
   INK = INK, PALE = PALE, BLUE = BLUE, WHITE = WHITE, box = box, header = header, label_box = label_box, text = text,
-  measure = measure, hit_rect = hit_rect, popup_style = popup_style, pill = pill, ensure_mod = ensure_mod,
+  measure = measure, hit_rect = hit_rect, popup_style = popup_style, pill = pill, ensure_mod = ensure_mod, link_menu = function(...) FN.link_menu(...) end,
   wheel = function() return mv.wheel() end,
   busy = function() return drag ~= nil or reorder ~= nil or link_drag ~= nil end,
   macro_get = function(track, i) local k, f = macros[i], state.macro_fx(i); if not f then return 0 end; return get_user(track, f, k.p, mod_of(track, f, k)) end,
@@ -3672,8 +3791,6 @@ function FN.panel(track, d, k, x0, dt)
       link_drag.target = { d = d, k = kn }
       r.ImGui_DrawList_AddCircle(dl, ox + u(cx), oy + u(cy), u(16), col(INK), 0, 2 * LNp)
     end
-
-    if mouse.rpressed and kn.src and hit_circle(cx, cy, 15) then link_ui.open = { guid = d.guid, p = kn.p }; mouse.rpressed = false end
 
     if not kn.fv or kn.fv_v ~= v or kn.fv_m ~= (live ~= nil) then
       kn.fv_v, kn.fv_m = v, live ~= nil
@@ -4025,7 +4142,7 @@ function FN.frame()
         r.Main_OnCommand(40044, 0)
       end
       FN.context_menu()
-      if track then FN.listen_frame(track); FN.learn_frame(track); state.xl.tick(); FN.params_popup(track); FN.link_popup(track); EQG.popup(track); state.CG.popup(track); mv.K.popup(track); mv.K.shapes_popup(track); state.V.popup(track); state.V.macro_popup(track); mv.K.cc_popup(track); mv.N.popup(); mv.xf_popup(track); state.FO.popup(track); state.RP.popup(); state.DK.popup(track); mv.L.wave_popup(track) end
+      if track then FN.listen_frame(track); FN.learn_frame(track); state.xl.tick(); FN.params_popup(track); FN.link_popup(track); state.LK.with_popup(track); state.LK.list_popup(track); state.MP.popup(track); EQG.popup(track); state.CG.popup(track); mv.K.popup(track); mv.K.shapes_popup(track); state.V.popup(track); state.V.macro_popup(track); mv.K.cc_popup(track); mv.N.popup(); mv.xf_popup(track); state.FO.popup(track); state.RP.popup(); state.DK.popup(track); mv.L.wave_popup(track) end
       r.ImGui_EndChild(ctx)
     end
 
@@ -4078,6 +4195,7 @@ FXRACK.knob_y0 = FN.knob_y0
 FXRACK.plain_rows, FXRACK.plain_x = FN.plain_rows, FN.plain_x
 FXRACK.add_tracker = FN.add_tracker
 FXRACK.link_ui = link_ui
+FXRACK.select_mod = function(k) mod_sel = k end
 
 mv.run = function()
   if state.LT.skip() then r.defer(mv.run); return end

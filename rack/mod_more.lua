@@ -230,7 +230,7 @@ return function(H)
     N.drop("mthb" .. k, ex + 96, y, 48, 14, sname(s.b), src, s.b, function(v, t) H.mod_set(track, k, 17, v / 12, "B " .. t) end)
     local function kn(x, f, label, txt)
       H.text(x, label, 1, H.INK, cy - 22 - 1.25, "c")
-      H.knob(x, cy, H.knob_control(track, { fx = fx, name = name }, { p = H.mp(k, f), name = label }, x, cy), H.WHITE)
+      H.knob_linked(x, cy, H.knob_control(track, { fx = fx, name = name }, { p = H.mp(k, f), name = label }, x, cy))
       H.text(x, txt, 3, H.INK, cy + 18.5 - 0.5, "c")
     end
     kn(ex + 24, 19, "A", ("%d %% (%.2f)"):format(math.floor(s.ca * 100 + 0.5), sval(track, fx, s.a, k)))

@@ -136,9 +136,8 @@ return function(H)
           if r.TrackFX_GetParam(tr, rfx, 8 + k) > 0.5 and id >= 1 and not X.track_of_id(id) then
             for fx = 0, r.TrackFX_GetCount(tr) - 1 do
               for p = 0, r.TrackFX_GetNumParams(tr, fx) - 1 do
-                local pre = "param." .. p .. "."
-                if H.cfg(tr, fx, pre .. "plink.active") == "1" and tonumber(H.cfg(tr, fx, pre .. "plink.effect")) == rfx
-                    and tonumber(H.cfg(tr, fx, pre .. "plink.param")) == k then
+                local ef, ep = H.state.LK.plink(tr, fx, p)
+                if ef == rfx and ep == k then
                   list[#list + 1] = { tr = tr, s = { hf = fx, hp = p, fx = rfx } }
                 end
               end
@@ -416,15 +415,14 @@ return function(H)
           for fx = 0, r.TrackFX_GetCount(tr) - 1 do
             if fx ~= rfx then
               for p = 0, r.TrackFX_GetNumParams(tr, fx) - 1 do
-                local pre = "param." .. p .. "."
-                if H.cfg(tr, fx, pre .. "plink.active") == "1" and tonumber(H.cfg(tr, fx, pre .. "plink.effect")) == rfx then
-                  local k = tonumber(H.cfg(tr, fx, pre .. "plink.param"))
+                local ef, k = H.state.LK.plink(tr, fx, p)
+                if ef == rfx then
                   if k and slots[k] then
                     local o = math.floor(r.TrackFX_GetParam(tr, rfx, 24 + k) + 0.5) - 1
                     local _, fn = r.TrackFX_GetFXName(tr, fx, ""); local _, pn = r.TrackFX_GetParamName(tr, fx, p, "")
                     local lab = ("%s -> %s: %s: %s (%s)"):format(o < 8 and ("Macro " .. (o + 1)) or ("Mod " .. (o - 7)), tn,
                       fn:gsub("^%w+: ", ""):gsub(" %(.-%)$", ""), pn, slots[k] > 1.5 and "send" or "shared memory")
-                    out[#out + 1] = { label = lab, remove = function()
+                    out[#out + 1] = { label = lab, tr = tr, hf = fx, hp = p, s = { fx = rfx, p = k, hf = fx, hp = p }, src = o < 8 and ("Macro " .. (o + 1)) or ("Mod " .. (o - 7)), remove = function()
                       H.unlink(tr, { fx = find(tr, X.is_recv), p = k, hf = fx, hp = p }, lab)
                     end }
                   end

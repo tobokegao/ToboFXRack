@@ -92,6 +92,19 @@ desc:Tobo FX Rack modulators (8 macros, 4 modulators; the rack draws its screen)
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
 slider1:0<0,1,0.001>-Macro 1
 slider2:0<0,1,0.001>-Macro 2
 slider3:0<0,1,0.001>-Macro 3
@@ -108,7 +121,7 @@ slider13:0<0,1,0.0001>-Mod 1 phase
 slider14:0<0,1,0.0001>-Mod 2 phase
 slider15:0<0,1,0.0001>-Mod 3 phase
 slider16:0<0,1,0.0001>-Mod 4 phase
-slider17:0<0,1000013,1>-Blocks
+slider17:0<0,1000014,1>-Blocks
 slider18:0<0,8,1{Off,LFO,Follower,Step,ADSR,Random,MIDI,Shape,Math}>-Mod 1 Type
 slider19:0<0,4,1{Sine,Triangle,Saw,Square,Random}>-Mod 1 Shape
 slider20:1<0,1,1{Free,Beat}>-Mod 1 Sync
@@ -342,10 +355,10 @@ slider247:0<0,11,1{Off,Note,Onset,Macro 1,Macro 2,Macro 3,Macro 4,Macro 5,Macro 
 slider248:0<0,2,1{-,Down,Glider}>-Mod 4 LFO wave 2
 slider249:0<0,1000000,1>-Instance id (set by itself)
 slider250:0<0,15,1>-Follower duck (bits: Mod 1 = 1 .. Mod 4 = 8)
-slider251:1020200<0,1030301,1>-Mod 1 depth / delay / mix (packed)
-slider252:1020200<0,1030301,1>-Mod 2 depth / delay / mix (packed)
-slider253:1020200<0,1030301,1>-Mod 3 depth / delay / mix (packed)
-slider254:1020200<0,1030301,1>-Mod 4 depth / delay / mix (packed)
+slider251:1020200<0,959020655615,1>-Mod 1 depth / delay / mix / swing / fade (packed)
+slider252:1020200<0,959020655615,1>-Mod 2 depth / delay / mix / swing / fade (packed)
+slider253:1020200<0,959020655615,1>-Mod 3 depth / delay / mix / swing / fade (packed)
+slider254:1020200<0,959020655615,1>-Mod 4 depth / delay / mix / swing / fade (packed)
 slider255:0<0,4734975,1>-Mod 1 / 2 MIDI CC out (packed)
 slider256:0<0,4734975,1>-Mod 3 / 4 MIDI CC out (packed)
 
@@ -390,9 +403,33 @@ lfx_g = 504; lfx_ton = 512; lfx_mg = 520; lfx_gp = 528; lfx_ep = 536;
 
 
 fdl_mx = 560; fdl_w = 568; fdl_t = 200000; fdl_v = 220000;
-function fdl_dep(k) ( (floor(slider(251 + k) + 0.5) % 101) / 100 );
-function fdl_ms(k) ( (floor(floor(slider(251 + k) + 0.5) / 101) % 101) * 10 );
-function fdl_mix(k) ( min(100, floor(floor(slider(251 + k) + 0.5) / 10201)) / 100 );
+function fdl_lo(k) local(v) ( v = floor(slider(251 + k) + 0.5); v - 1030301 * floor(v / 1030301) );
+function fdl_dep(k) ( (fdl_lo(k) % 101) / 100 );
+function fdl_ms(k) ( (floor(fdl_lo(k) / 101) % 101) * 10 );
+function fdl_mix(k) ( min(100, floor(fdl_lo(k) / 10201)) / 100 );
+
+tmx_t0 = 800; tmx_pl = 808; tmx_b0 = 816; tmx_wr = 824; tmx_hz = 832; tmx_sh = 840; tmx_pe = 848;
+function tmx_ms(n) ( n < 1 ? 0 : 10 * 500 ^ ((n - 1) / 46) );
+function tmx_rd(k) local(h, q) (
+  h = floor(floor(slider(251 + k) + 0.5) / 1030301);
+  q = h % 101; tmx_sw = q <= 50 ? q / 50 : (50 - q) / 50; h = floor(h / 101);
+  tmx_fl = h % 4; h = floor(h / 4);
+  tmx_dl = tmx_ms(h % 48); tmx_fd = tmx_ms(floor(h / 48));
+);
+
+function tmx_dq(q, w) local(f, m) (
+  f = q - 2 * floor(q / 2); m = 1 + w * 0.5;
+  (f < m ? f / m : 1 + (f - m) / (2 - m)) - f
+);
+
+tmx_bt = 860;
+tmx_bt[0] = 0.125; tmx_bt[1] = 1 / 6; tmx_bt[2] = 0.25; tmx_bt[3] = 1 / 3; tmx_bt[4] = 0.5; tmx_bt[5] = 2 / 3;
+tmx_bt[6] = 1; tmx_bt[7] = 4 / 3; tmx_bt[8] = 2; tmx_bt[9] = 4; tmx_bt[10] = 8; tmx_bt[11] = 16;
+function tmx_near(b) local(i, d, bd, bi) (
+  b = max(b, 0.0625); bd = 100000; i = bi = 0;
+  loop(12, d = b > tmx_bt[i] ? b / tmx_bt[i] : tmx_bt[i] / b; d < bd ? ( bd = d; bi = i; ); i += 1;);
+  tmx_bt[bi]
+);
 loop(4, lfx_rc[trm_b] = -1; trm_b += 1;); trm_b = 0;
 function beats_of(b) local(x, n) ( b = max(b, 0.0625); x = b * 6; n = floor(x + 0.5); abs(x - n) < 0.002 ? n / 6 : b );
 function lfx_s(k, j) ( slider(221 + 7 * k + j) );
@@ -758,10 +795,11 @@ trm_k = 0;
 loop(4,
   trm_base = 18 + 32 * trm_k;
   trm_type = slider(trm_base); trm_shape = slider(trm_base + 1); trm_sync = slider(trm_base + 2);
-  trm_hz = slider(trm_base + 3); trm_beats = beats_of(slider(trm_base + 4)); trm_po = slider(trm_base + 5);
+  trm_hz = slider(trm_base + 3); tmx_rd(trm_k);
+  trm_beats = tmx_fl >= 2 ? tmx_near(slider(trm_base + 4)) : beats_of(slider(trm_base + 4)); trm_po = slider(trm_base + 5);
   trm_smooth = slider(trm_base + 6);
   trm_out = 0; trm_p = 0;
-  trm_type != stp_ty[trm_k] ? ( stp_ty[trm_k] = trm_type; lfx_off[trm_k] = lf2_of[trm_k] = 0; stp_li[trm_k] = -1; );
+  trm_type != stp_ty[trm_k] ? ( stp_ty[trm_k] = trm_type; lfx_off[trm_k] = lf2_of[trm_k] = 0; stp_li[trm_k] = -1; tmx_b0[trm_k] = tmx_wr[trm_k] = 0; );
   trm_type == 1 ? (
     (trm_sync && (play_state & 1)) ? (
       trm_p = beat_position / trm_beats; lf2_tc[trm_k] = trm_p;
@@ -775,12 +813,27 @@ loop(4,
     lfx_ask(trm_k);
 
     lfx_hold = lfx_s(trm_k, 4) >= 0.5;
+
+    lfx_rt[trm_k] || (lfx_src(trm_k) < 1 && (play_state & 1) && !tmx_pl[trm_k]) ? tmx_t0[trm_k] = adr_ns;
+    tmx_pl[trm_k] = play_state & 1;
+    tmx_am = 1;
+    tmx_dl > 0 || tmx_fd > 0 ? (
+      tmx_e = (adr_ns + samplesblock - tmx_t0[trm_k]) / srate * 1000 - tmx_dl;
+      tmx_am = tmx_e < 0 ? 0 : tmx_fd > 0 ? min(1, tmx_e / tmx_fd) : 1;
+      tmx_e < 0 && lfx_src(trm_k) >= 1 && !lfx_hold ? ( lfx_off[trm_k] = -trm_ph[trm_k]; lf2_of[trm_k] = -lf2_tc[trm_k]; );
+    );
     lfx_rt[trm_k] && !lfx_hold ? ( lfx_off[trm_k] = -trm_ph[trm_k]; lf2_of[trm_k] = -lf2_tc[trm_k]; trm_last[trm_k] = 2; );
     lf2_rd(trm_k);
     lfx_rt[trm_k] = 0;
-    lfx_hold ? lfx_off[trm_k] = lfx_hp[trm_k] - trm_ph[trm_k];
-    trm_p = trm_ph[trm_k] + lfx_off[trm_k] + trm_po; trm_p -= floor(trm_p);
-    !lfx_hold ? lfx_hp[trm_k] = trm_ph[trm_k] + lfx_off[trm_k];
+
+    tmx_d = 0;
+    tmx_sw != 0 ? (
+      lfx_hold ? lf2_of[trm_k] = tmx_b0[trm_k] - lf2_tc[trm_k] : tmx_b0[trm_k] = lf2_tc[trm_k] + lf2_of[trm_k];
+      tmx_d = tmx_dq(tmx_b0[trm_k], tmx_sw);
+    );
+    lfx_hold ? lfx_off[trm_k] = lfx_hp[trm_k] - tmx_d - trm_ph[trm_k];
+    trm_p = trm_ph[trm_k] + lfx_off[trm_k] + trm_po + tmx_d; trm_p -= floor(trm_p);
+    !lfx_hold ? lfx_hp[trm_k] = trm_ph[trm_k] + lfx_off[trm_k] + tmx_d;
 
     lfx_n = floor(lfx_s(trm_k, 1) + 0.5);
     lfx_q = lfx_n >= 2 ? floor(trm_p * lfx_n) / lfx_n : trm_p;
@@ -799,7 +852,7 @@ loop(4,
     lfx_s(trm_k, 0) != 0 ? trm_out = adr_bend(trm_out, max(-1, min(1, lfx_s(trm_k, 0))));
 
     lf2_sum > 0 ? (
-      lf2_q = (lf2_tc[trm_k] + lf2_of[trm_k] + trm_po) * lf2_r + lf2_ph; lf2_q -= floor(lf2_q);
+      lf2_q = (lf2_tc[trm_k] + lf2_of[trm_k] + tmx_d + trm_po) * lf2_r + lf2_ph; lf2_q -= floor(lf2_q);
       trm_out = 0.5 + 0.5 * max(-1, min(1, lf2_mix(2 * trm_out - 1, lf2_wave(lf2_w, lf2_q), lf2_sum, lf2_am)));
     );
 
@@ -808,7 +861,7 @@ loop(4,
     trm_out += lfx_s(trm_k, 2) * lfx_jt[trm_k];
     trm_out += lfx_s(trm_k, 3);
 
-    trm_out = 0.5 + (trm_out - 0.5) * fdl_dep(trm_k);
+    trm_out = 0.5 + (trm_out - 0.5) * (tmx_fl % 2 ? max(0, min(1, slider(trm_base + 13))) : fdl_dep(trm_k)) * tmx_am;
     trm_out = max(0, min(1, trm_out));
     lfx_hold && lfx_hw[trm_k] ? (trm_out = lfx_hv[trm_k]) : (
       trm_smooth > 0 ? (
@@ -829,21 +882,26 @@ loop(4,
     (trm_sync && (play_state & 1)) ? (
       trm_p = beat_position / trm_beats / stp_cy;
       trm_ph[trm_k] = trm_p - floor(trm_p);
+      tmx_q = beat_position / trm_beats;
     ) : (
       trm_rate = trm_sync ? tempo / 60 / trm_beats : trm_hz;
       trm_ph[trm_k] += trm_rate / stp_cy * samplesblock / srate;
+      tmx_wr[trm_k] += floor(trm_ph[trm_k]);
       trm_ph[trm_k] -= floor(trm_ph[trm_k]);
+      tmx_q = (tmx_wr[trm_k] + trm_ph[trm_k]) * stp_cy;
     );
     lfx_ask(trm_k);
-    lfx_rt[trm_k] ? ( lfx_off[trm_k] = -trm_ph[trm_k]; stp_li[trm_k] = -1; lfx_rt[trm_k] = 0; );
+    lfx_rt[trm_k] ? ( lfx_off[trm_k] = -trm_ph[trm_k]; tmx_b0[trm_k] = tmx_q; stp_li[trm_k] = -1; lfx_rt[trm_k] = 0; );
 
-    trm_p = trm_ph[trm_k] + lfx_off[trm_k] + trm_po * trm_sn / stp_cy; trm_p -= floor(trm_p);
+    tmx_d = tmx_sw != 0 ? tmx_dq(tmx_q - tmx_b0[trm_k], tmx_sw) : 0;
+
+    trm_p = trm_ph[trm_k] + lfx_off[trm_k] + trm_po * trm_sn / stp_cy + tmx_d / stp_cy; trm_p -= floor(trm_p);
     stp_f = trm_p * stp_cy + 0.0000001;
     trm_si = min(stp_cy - 1, floor(stp_f)); stp_f -= trm_si;
     stp_dr == 1 ? trm_si = trm_sn - 1 - trm_si;
     stp_dr == 2 && trm_si >= trm_sn ? trm_si = 2 * trm_sn - 1 - trm_si;
     stp_dr == 3 ? (
-      stp_no = trm_sync && (play_state & 1) ? floor(beat_position / trm_beats + 0.0000001) : trm_si;
+      stp_no = trm_sync && (play_state & 1) ? floor(beat_position / trm_beats + tmx_d + 0.0000001) : trm_si;
       stp_no != stp_li[trm_k] ? (
         stp_ri[trm_k] = min(trm_sn - 1, floor((trm_sync && (play_state & 1) ? rnd_hash(stp_no, 0, trm_k) : rand(1)) * trm_sn));
         stp_li[trm_k] = stp_no;
@@ -943,7 +1001,13 @@ loop(4,
       rnd_sd = rnd_seed(trm_k);
       play_state & 1 ? (
 
-        rnd_q = trm_sync ? (beat_position + samplesblock * tempo / 60 / srate) / trm_beats : (play_position + samplesblock / srate) * trm_hz;
+
+        !trm_sync ? (
+          abs(play_position - tmx_pe[trm_k]) > 0.0005 ? tmx_sh[trm_k] = 0 :
+            trm_hz != tmx_hz[trm_k] ? tmx_sh[trm_k] += play_position * (tmx_hz[trm_k] - trm_hz);
+          tmx_hz[trm_k] = trm_hz; tmx_pe[trm_k] = play_position + samplesblock / srate;
+        );
+        rnd_q = trm_sync ? (beat_position + samplesblock * tempo / 60 / srate) / trm_beats : (play_position + samplesblock / srate) * trm_hz + tmx_sh[trm_k];
         rnd_i = floor(rnd_q); rnd_f = rnd_q - rnd_i;
         slider(trm_base + 25) >= 0.5 ? (
           rnd_a = rnd_hash(rnd_i - 1, rnd_sd, trm_k); rnd_b = rnd_hash(rnd_i, rnd_sd, trm_k);

@@ -54,6 +54,7 @@ REAPER's Undo takes back each change you make in the rack. The space bar still s
 | Shift + drag | Change it in fine steps |
 | Double-click | Reset to the default |
 | Right-click a linked knob | Set its range and mode, or remove the link |
+| Right-click a knob with no link | Link it to a macro or a modulator |
 | Drag a knob's name onto another knob | Swap the two knobs |
 
 The orange arc shows how a macro or modulator moves the knob. The bright part shows the current value and the pale part the whole range.
@@ -81,11 +82,27 @@ Drag the `+` at the lower right of a macro onto the knob you want to move. One m
 
 **To set the range**, right-click the linked knob.
 
-- **at macro 0 / at the top**: the value when the macro is at 0% and at 100%.
+- **On / Off**: stops the link for now and keeps its range.
+- **at 0 % / at the top**: the value when the macro is at 0% and at 100%.
 - **Mod**: moves up from the knob's own position.
 - **Mod +-**: moves both ways around the knob's own position.
 - **Remote**: only the macro moves it. The knob can no longer be turned by hand.
+- **Add curve**: gives the link a curve of its own.
 - **Unlink**: removes the link.
+
+### Link curves
+
+<img src="img/link_curve.png" width="315" alt="The curve of a link">
+
+With curves, each link can follow its source in its own way. One macro can open a filter right away and bring in the reverb only in the second half.
+
+Click an empty spot to add a point (up to 8) and right-click a point to remove it. Drag the small circle between two points to bend the line. The buttons below load ready-made shapes. A track can have up to 16 curves.
+
+### The list of links
+
+<img src="img/link_list.png" width="528" alt="The list of links">
+
+**Links** in the MOD header lists every link on the track. You can switch links on and off, set their ranges, add curves and remove links (x) there.
 
 Use **Learn** for a parameter that you can only reach in the plug-in's own window. Press Learn, press the `+` of a macro, then move the parameter in the plug-in.
 
@@ -95,7 +112,7 @@ Use **Learn** for a parameter that you can only reach in the plug-in's own windo
 - **Rand**: sets all macros to random values.
 - **Var**: opens a column where you can store sets of macro values. `+ Save` stores the current values, and a click on a name brings them back. Right-click a name to overwrite, rename or delete it.
 
-Right-click a macro to keep it out of Var or Rand.
+Right-click a macro to keep it out of Var or Rand. "Its link..." links the macro itself to a modulator or another macro.
 
 Point at a macro or modulator to see what it moves. Those panels and knobs turn orange.
 
@@ -103,9 +120,18 @@ Point at a macro or modulator to see what it moves. Those panels and knobs turn 
 
 The four tiles on the left are the four modulators. Select a tile and choose its type from the list on the right. Drag the `+` of the tile onto a knob to link it. The range works in the same way as with macros.
 
+You can also right-click a knob and choose a type under "New modulator". The rack creates a new modulator in a free tile and links it to that knob.
+
+The knobs of a modulator can be linked too, for example to make an LFO speed up. Links that would go round in a circle are refused. If you change a modulator's type, the links to its own knobs are removed.
+
 The speed can be in Hz or in beats. Beat follows the tempo of the project.
 
 Right-click a tile to send its movement as a MIDI CC.
+
+There are two more buttons in the header.
+
+- **Preset**: saves the settings of the selected modulator under a name, for use in any project. Links are not saved.
+- **Note FX**: when it is on, the modulators hear the notes after note FX such as an arpeggiator. When it is off, they hear the notes as they come into the track.
 
 ### LFO
 
@@ -115,8 +141,11 @@ Repeats a wave. There are seven shapes. Depth sets the amount, Phase the startin
 
 <img src="img/mod_lfo_more.png" width="290" alt="The MOD panel: lfo more"> <img src="img/mod_lfo_2nd.png" width="290" alt="The MOD panel: lfo 2nd">
 
+<img src="img/mod_lfo_time.png" width="290" alt="The MOD panel: lfo time">
+
 - **More**: Shape bends the wave, Steps turns it into a stepped wave, Jitter adds randomness and Offset moves it up or down. Hold stops at the current value. R starts the wave again. A note, an onset in the sound (Ons) or a macro (Mac) can start it again too.
 - **2nd**: adds, subtracts or multiplies a second wave, or combines the two in other ways.
+- **Time**: Swing makes every second cycle start late. Delay is the wait before the movement starts, and Fade-in is how long it takes to reach full depth. Both count from the trigger chosen at "Start at", or from the start of playback when it is Off. For a delayed vibrato, set the link to Mod +-.
 
 ### Follow
 
@@ -130,7 +159,7 @@ Duck inverts the movement, so a louder sound gives a lower value. You can use it
 
 <img src="img/mod_step.png" width="290" alt="The MOD panel: step"> <img src="img/mod_step_more.png" width="290" alt="The MOD panel: step more">
 
-Plays a row of bars. Drag across the bars to draw them. Steps sets the length from 1 to 64, and Randomize makes a random row.
+Plays a row of bars. Drag across the bars to draw them. Steps sets the length from 1 to 64, and Randomize makes a random row. Swing makes every second step late.
 
 More sets the direction (forward, back, ping-pong or random) and what sends it back to step 1.
 

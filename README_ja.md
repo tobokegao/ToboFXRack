@@ -82,7 +82,7 @@ TOBO FX RACKは、とぼけがおが作ったREAPER用のスクリプトです�
 ## クレジット
 
 - 含まれているほかの作者の成果は、[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)にまとめています。
-- マクロ、モジュレーター、ラックの作りは、Ableton LiveとBitwig Studioを参考にしました。コードや画像は含みません。
+- マクロ、モジュレーター、ラックの作りは、Ableton LiveとBitwig Studioを参考にしました。モジュレーターの一部の機能は、TouristKillerさんのTK Bit Devicesを参考にしました。コードや画像は含みません。
 - Claude（Anthropic）の助けを借りて作りました。
 
 ## 商標

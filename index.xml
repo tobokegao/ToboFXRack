@@ -6,6 +6,86 @@
         <description><![CDATA[{\rtf1\ansi The FX of the selected track side by side in a docker, with macros, modulators and panels for about 120 plug-ins. Needs REAPER 7 and ReaImGui 0.10 or later.\par}]]></description>
         <link rel="website">https://github.com/tobokegao/ToboFXRack</link>
       </metadata>
+      <version name="0.2.0" author="Tobokegao" time="2026-12-28T07:05:38Z">
+        <changelog><![CDATA[- A link can have a curve of its own, with up to 8 points and some ready-made shapes. Right-click a linked knob and click "Add curve".
+- "Links" in the MOD header lists every link on the track. You can switch links on and off, set their ranges, add curves and remove links there.
+- The knobs of a modulator, and the macros, can be linked to other modulators and macros. The rack refuses links that would go round in a circle.
+- Right-click a knob that has no link to link it to a macro, an existing modulator or a new one.
+- "Preset" in the MOD header saves the settings of one modulator for use in any project.
+- "Note FX" in the MOD header makes the modulators hear the notes after an arpeggiator or other note FX.
+- LFO: a new Time page with swing, delay and fade-in. Step: swing.
+- Random in Hz no longer jumps to another place when you change its rate during playback.
+- Projects made with earlier versions play as before.]]></changelog>
+        <source file="apc_dev.lua" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/apc_dev.lua</source>
+        <source file="at5_more.lua" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/at5_more.lua</source>
+        <source file="aw_data.lua" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/aw_data.lua</source>
+        <source file="aw_missing.lua" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/aw_missing.lua</source>
+        <source file="aw_more.lua" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/aw_more.lua</source>
+        <source file="comp_graph.lua" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/comp_graph.lua</source>
+        <source file="dist.lua" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/dist.lua</source>
+        <source file="dl_more.lua" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/dl_more.lua</source>
+        <source file="duck.lua" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/duck.lua</source>
+        <source file="eq_graph.lua" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/eq_graph.lua</source>
+        <source file="eq_model.lua" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/eq_model.lua</source>
+        <source file="filther_more.lua" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/filther_more.lua</source>
+        <source file="fir_more.lua" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/fir_more.lua</source>
+        <source file="fold.lua" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/fold.lua</source>
+        <source file="fx_opts.lua" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/fx_opts.lua</source>
+        <source file="Tobo_FX_Rack.lua" type="script" main="main">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/Tobo_FX_Rack.lua</source>
+        <source file="inflate.lua" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/inflate.lua</source>
+        <source file="ld_more.lua" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/ld_more.lua</source>
+        <source file="lfo_more.lua" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/lfo_more.lua</source>
+        <source file="light.lua" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/light.lua</source>
+        <source file="link_more.lua" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/link_more.lua</source>
+        <source file="macro_var.lua" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/macro_var.lua</source>
+        <source file="midi_more.lua" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/midi_more.lua</source>
+        <source file="mod_kinds.lua" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/mod_kinds.lua</source>
+        <source file="mod_more.lua" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/mod_more.lua</source>
+        <source file="mod_preset.lua" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/mod_preset.lua</source>
+        <source file="modo_more.lua" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/modo_more.lua</source>
+        <source file="oek_graph.lua" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/oek_graph.lua</source>
+        <source file="ott_more.lua" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/ott_more.lua</source>
+        <source file="partials_more.lua" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/partials_more.lua</source>
+        <source file="play_more.lua" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/play_more.lua</source>
+        <source file="rack_preset.lua" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/rack_preset.lua</source>
+        <source file="rv_more.lua" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/rv_more.lua</source>
+        <source file="seq_more.lua" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/seq_more.lua</source>
+        <source file="seqs_more.lua" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/seqs_more.lua</source>
+        <source file="split_more.lua" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/split_more.lua</source>
+        <source file="st_graph.lua" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/st_graph.lua</source>
+        <source file="st_more.lua" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/st_more.lua</source>
+        <source file="tools_more.lua" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/tools_more.lua</source>
+        <source file="tracker_more.lua" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/tracker_more.lua</source>
+        <source file="used2_more.lua" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/used2_more.lua</source>
+        <source file="used_more.lua" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/used_more.lua</source>
+        <source file="verb_more.lua" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/verb_more.lua</source>
+        <source file="xfade.lua" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/xfade.lua</source>
+        <source file="xlink.lua" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/xlink.lua</source>
+        <source file="xzone.lua" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/xzone.lua</source>
+        <source file="jsfx/fx_rack_meter.jsfx" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/jsfx/fx_rack_meter.jsfx</source>
+        <source file="jsfx/tobo_rack_analyzer.jsfx" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/jsfx/tobo_rack_analyzer.jsfx</source>
+        <source file="jsfx/tobo_rack_bits.jsfx" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/jsfx/tobo_rack_bits.jsfx</source>
+        <source file="jsfx/tobo_rack_curves.jsfx" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/jsfx/tobo_rack_curves.jsfx</source>
+        <source file="jsfx/tobo_rack_dynameter.jsfx" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/jsfx/tobo_rack_dynameter.jsfx</source>
+        <source file="jsfx/tobo_rack_finespec.jsfx" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/jsfx/tobo_rack_finespec.jsfx</source>
+        <source file="jsfx/tobo_rack_guard.jsfx" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/jsfx/tobo_rack_guard.jsfx</source>
+        <source file="jsfx/tobo_rack_lowspec.jsfx" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/jsfx/tobo_rack_lowspec.jsfx</source>
+        <source file="jsfx/tobo_rack_macros2.jsfx" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/jsfx/tobo_rack_macros2.jsfx</source>
+        <source file="jsfx/tobo_rack_mod.jsfx" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/jsfx/tobo_rack_mod.jsfx</source>
+        <source file="jsfx/tobo_rack_note.jsfx" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/jsfx/tobo_rack_note.jsfx</source>
+        <source file="jsfx/tobo_rack_notegate.jsfx" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/jsfx/tobo_rack_notegate.jsfx</source>
+        <source file="jsfx/tobo_rack_ottband.jsfx" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/jsfx/tobo_rack_ottband.jsfx</source>
+        <source file="jsfx/tobo_rack_recv.jsfx" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/jsfx/tobo_rack_recv.jsfx</source>
+        <source file="jsfx/tobo_rack_reduction.jsfx" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/jsfx/tobo_rack_reduction.jsfx</source>
+        <source file="jsfx/tobo_rack_send.jsfx" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/jsfx/tobo_rack_send.jsfx</source>
+        <source file="jsfx/tobo_rack_seq.jsfx" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/jsfx/tobo_rack_seq.jsfx</source>
+        <source file="jsfx/tobo_rack_stereo.jsfx" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/jsfx/tobo_rack_stereo.jsfx</source>
+        <source file="jsfx/tobo_rack_tracker.jsfx" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/jsfx/tobo_rack_tracker.jsfx</source>
+        <source file="jsfx/tobo_rack_xfade.jsfx" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/jsfx/tobo_rack_xfade.jsfx</source>
+        <source file="jsfx/tobo_rack_xsel.jsfx" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/rack/jsfx/tobo_rack_xsel.jsfx</source>
+        <source file="LICENSE" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/LICENSE</source>
+        <source file="THIRD_PARTY_NOTICES.md" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.2.0/THIRD_PARTY_NOTICES.md</source>
+      </version>
       <version name="0.1.2" author="Tobokegao" time="2026-12-28T02:05:55Z">
         <changelog><![CDATA[- The rack uses less CPU. Panels scrolled out of the window are no longer drawn all the time, and while the transport is stopped and nothing in the rack moves, it redraws less often. It goes back to the full rate when you point at it, press play or change a value.]]></changelog>
         <source file="apc_dev.lua" type="script">https://github.com/tobokegao/ToboFXRack/raw/v0.1.2/rack/apc_dev.lua</source>

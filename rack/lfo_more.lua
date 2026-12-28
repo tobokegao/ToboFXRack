@@ -155,8 +155,9 @@ return function(H)
     local s = L.read(track, fx, k)
     local more = L.page[k] == "more"
     local two = L.page[k] == "2nd"
-    local hp = H.choice_row(ex + 60, H.M + H.mY[1], ew - 60, 13, { "Main", "More", "2nd" }, more and 2 or two and 3 or 1, { true, true, true })
-    if hp then L.page[k] = hp == 2 and "more" or hp == 3 and "2nd" or nil; more = hp == 2; two = hp == 3 end
+    local time = L.page[k] == "time"
+    local hp = H.choice_row(ex + 51, H.M + H.mY[1], ew - 51, 13, { "Main", "More", "2nd", "Time" }, more and 2 or two and 3 or time and 4 or 1, { true, true, true, true })
+    if hp then L.page[k] = hp == 2 and "more" or hp == 3 and "2nd" or hp == 4 and "time" or nil; more = hp == 2; two = hp == 3; time = hp == 4 end
 
     local thr = more and s.src == 2
     L.curve(s, ex, H.M + H.mY[2], ew, thr and 61 - H.mY[2] or H.mY[3], 1.5 * H.LNp(), H.now(k), thr and 2.7 or 3.3)
@@ -166,8 +167,32 @@ return function(H)
     local function under(x, t) H.text(x, t, 3, H.INK, cy + 18.5 - 0.5, "c") end
     local function kn(x, p, label, txt)
       head(x, label)
-      H.knob(x, cy, H.knob_control(track, { fx = fx, name = name }, { p = p, name = label }, x, cy), H.WHITE)
+      H.knob_linked(x, cy, H.knob_control(track, { fx = fx, name = name }, { p = p, name = label }, x, cy))
       under(x, txt)
+    end
+    local function trigger(x, w)
+      local sel = s.src >= 3 and 4 or s.src + 1
+      local mac = s.src >= 3 and "M" .. (s.src - 2) or "Mac"
+      local ht = H.choice_row(x, H.M + 79, w, 14, { "Off", "Note", "Ons", mac }, sel, { true, true, true, true })
+      if ht then
+        local v = ht - 1
+        if ht == 4 then v = s.src >= 3 and (s.src - 2) % 8 + 3 or 3 end
+        if v ~= s.src then
+          set(track, fx, k, { [xp(k, 5)] = v }, "retrigger " .. (({ "off", "note", "onset" })[v + 1] or ("macro " .. (v - 2))))
+
+
+        end
+      end
+    end
+    if time then
+
+      H.text(ex + 2, "Start at", 3, H.INK, H.M + 86)
+      trigger(ex + 40, ew - 40)
+      for i, e in ipairs({ { "sw", "Swing" }, { "dl", "Delay" }, { "fd", "Fade-in" } }) do
+        local x = ex + 24 + (i - 1) * 48
+        head(x, e[2]); under(x, H.tknob(track, fx, k, e[1], x, cy, name))
+      end
+      return
     end
     if not more then
 
@@ -215,18 +240,7 @@ return function(H)
       L.retrigger(track, fx, k)
       H.mouse.pressed = false
     end
-    local sel = s.src >= 3 and 4 or s.src + 1
-    local mac = s.src >= 3 and "M" .. (s.src - 2) or "Mac"
-    local ht = H.choice_row(ex + 48, y, ew - 48, 14, { "Off", "Note", "Ons", mac }, sel, { true, true, true, true })
-    if ht then
-      local v = ht - 1
-      if ht == 4 then v = s.src >= 3 and (s.src - 2) % 8 + 3 or 3 end
-      if v ~= s.src then
-        set(track, fx, k, { [xp(k, 5)] = v }, "retrigger " .. (({ "off", "note", "onset" })[v + 1] or ("macro " .. (v - 2))))
-
-
-      end
-    end
+    trigger(ex + 48, ew - 48)
     kn(ex + 18, xp(k, 0), "Shape", ("%+d %%"):format(math.floor(s.bend * 100 + 0.5)))
     kn(ex + 54, xp(k, 1), "Steps", s.steps >= 2 and tostring(s.steps) or "Off")
     kn(ex + 90, xp(k, 2), "Jitter", ("%d %%"):format(math.floor(s.jitter * 100 + 0.5)))

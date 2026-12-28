@@ -82,7 +82,7 @@ Please send questions and bug reports through [Issues](https://github.com/toboke
 ## Credits
 
 - See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the work of others that is included.
-- The macros, modulators and rack are inspired by Ableton Live and Bitwig Studio. No code or graphics from either are included.
+- The macros, modulators and rack are inspired by Ableton Live and Bitwig Studio. Some of the modulator features are inspired by TK Bit Devices by TouristKiller. No code or graphics from any of them are included.
 - Made with help from Claude (Anthropic)
 
 ## Trademarks

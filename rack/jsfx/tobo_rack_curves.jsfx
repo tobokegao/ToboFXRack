@@ -1,0 +1,211 @@
+desc:Tobo FX Rack link curves (between a macro or a modulator and a knob; the rack draws its screen)
+// Tobo FX Rack - Copyright (C) 2026 Tobokegao - AGPL-3.0 (see LICENSE and THIRD_PARTY_NOTICES.md)
+
+
+
+
+
+
+slider1:0<0,1,0.0001>-Out 1
+slider2:0<0,1,0.0001>-Out 2
+slider3:0<0,1,0.0001>-Out 3
+slider4:0<0,1,0.0001>-Out 4
+slider5:0<0,1,0.0001>-Out 5
+slider6:0<0,1,0.0001>-Out 6
+slider7:0<0,1,0.0001>-Out 7
+slider8:0<0,1,0.0001>-Out 8
+slider9:0<0,1,0.0001>-Out 9
+slider10:0<0,1,0.0001>-Out 10
+slider11:0<0,1,0.0001>-Out 11
+slider12:0<0,1,0.0001>-Out 12
+slider13:0<0,1,0.0001>-Out 13
+slider14:0<0,1,0.0001>-Out 14
+slider15:0<0,1,0.0001>-Out 15
+slider16:0<0,1,0.0001>-Out 16
+slider17:0<0,1,0.0001>-In 1
+slider18:0<0,1,0.0001>-In 2
+slider19:0<0,1,0.0001>-In 3
+slider20:0<0,1,0.0001>-In 4
+slider21:0<0,1,0.0001>-In 5
+slider22:0<0,1,0.0001>-In 6
+slider23:0<0,1,0.0001>-In 7
+slider24:0<0,1,0.0001>-In 8
+slider25:0<0,1,0.0001>-In 9
+slider26:0<0,1,0.0001>-In 10
+slider27:0<0,1,0.0001>-In 11
+slider28:0<0,1,0.0001>-In 12
+slider29:0<0,1,0.0001>-In 13
+slider30:0<0,1,0.0001>-In 14
+slider31:0<0,1,0.0001>-In 15
+slider32:0<0,1,0.0001>-In 16
+slider33:0<0,800000000,1>-Curve 1 point 1
+slider34:0<0,800000000,1>-Curve 1 point 2
+slider35:0<0,800000000,1>-Curve 1 point 3
+slider36:0<0,800000000,1>-Curve 1 point 4
+slider37:0<0,800000000,1>-Curve 1 point 5
+slider38:0<0,800000000,1>-Curve 1 point 6
+slider39:0<0,800000000,1>-Curve 1 point 7
+slider40:0<0,800000000,1>-Curve 1 point 8
+slider41:0<0,800000000,1>-Curve 2 point 1
+slider42:0<0,800000000,1>-Curve 2 point 2
+slider43:0<0,800000000,1>-Curve 2 point 3
+slider44:0<0,800000000,1>-Curve 2 point 4
+slider45:0<0,800000000,1>-Curve 2 point 5
+slider46:0<0,800000000,1>-Curve 2 point 6
+slider47:0<0,800000000,1>-Curve 2 point 7
+slider48:0<0,800000000,1>-Curve 2 point 8
+slider49:0<0,800000000,1>-Curve 3 point 1
+slider50:0<0,800000000,1>-Curve 3 point 2
+slider51:0<0,800000000,1>-Curve 3 point 3
+slider52:0<0,800000000,1>-Curve 3 point 4
+slider53:0<0,800000000,1>-Curve 3 point 5
+slider54:0<0,800000000,1>-Curve 3 point 6
+slider55:0<0,800000000,1>-Curve 3 point 7
+slider56:0<0,800000000,1>-Curve 3 point 8
+slider57:0<0,800000000,1>-Curve 4 point 1
+slider58:0<0,800000000,1>-Curve 4 point 2
+slider59:0<0,800000000,1>-Curve 4 point 3
+slider60:0<0,800000000,1>-Curve 4 point 4
+slider61:0<0,800000000,1>-Curve 4 point 5
+slider62:0<0,800000000,1>-Curve 4 point 6
+slider63:0<0,800000000,1>-Curve 4 point 7
+slider64:0<0,800000000,1>-Curve 4 point 8
+slider65:0<0,800000000,1>-Curve 5 point 1
+slider66:0<0,800000000,1>-Curve 5 point 2
+slider67:0<0,800000000,1>-Curve 5 point 3
+slider68:0<0,800000000,1>-Curve 5 point 4
+slider69:0<0,800000000,1>-Curve 5 point 5
+slider70:0<0,800000000,1>-Curve 5 point 6
+slider71:0<0,800000000,1>-Curve 5 point 7
+slider72:0<0,800000000,1>-Curve 5 point 8
+slider73:0<0,800000000,1>-Curve 6 point 1
+slider74:0<0,800000000,1>-Curve 6 point 2
+slider75:0<0,800000000,1>-Curve 6 point 3
+slider76:0<0,800000000,1>-Curve 6 point 4
+slider77:0<0,800000000,1>-Curve 6 point 5
+slider78:0<0,800000000,1>-Curve 6 point 6
+slider79:0<0,800000000,1>-Curve 6 point 7
+slider80:0<0,800000000,1>-Curve 6 point 8
+slider81:0<0,800000000,1>-Curve 7 point 1
+slider82:0<0,800000000,1>-Curve 7 point 2
+slider83:0<0,800000000,1>-Curve 7 point 3
+slider84:0<0,800000000,1>-Curve 7 point 4
+slider85:0<0,800000000,1>-Curve 7 point 5
+slider86:0<0,800000000,1>-Curve 7 point 6
+slider87:0<0,800000000,1>-Curve 7 point 7
+slider88:0<0,800000000,1>-Curve 7 point 8
+slider89:0<0,800000000,1>-Curve 8 point 1
+slider90:0<0,800000000,1>-Curve 8 point 2
+slider91:0<0,800000000,1>-Curve 8 point 3
+slider92:0<0,800000000,1>-Curve 8 point 4
+slider93:0<0,800000000,1>-Curve 8 point 5
+slider94:0<0,800000000,1>-Curve 8 point 6
+slider95:0<0,800000000,1>-Curve 8 point 7
+slider96:0<0,800000000,1>-Curve 8 point 8
+slider97:0<0,800000000,1>-Curve 9 point 1
+slider98:0<0,800000000,1>-Curve 9 point 2
+slider99:0<0,800000000,1>-Curve 9 point 3
+slider100:0<0,800000000,1>-Curve 9 point 4
+slider101:0<0,800000000,1>-Curve 9 point 5
+slider102:0<0,800000000,1>-Curve 9 point 6
+slider103:0<0,800000000,1>-Curve 9 point 7
+slider104:0<0,800000000,1>-Curve 9 point 8
+slider105:0<0,800000000,1>-Curve 10 point 1
+slider106:0<0,800000000,1>-Curve 10 point 2
+slider107:0<0,800000000,1>-Curve 10 point 3
+slider108:0<0,800000000,1>-Curve 10 point 4
+slider109:0<0,800000000,1>-Curve 10 point 5
+slider110:0<0,800000000,1>-Curve 10 point 6
+slider111:0<0,800000000,1>-Curve 10 point 7
+slider112:0<0,800000000,1>-Curve 10 point 8
+slider113:0<0,800000000,1>-Curve 11 point 1
+slider114:0<0,800000000,1>-Curve 11 point 2
+slider115:0<0,800000000,1>-Curve 11 point 3
+slider116:0<0,800000000,1>-Curve 11 point 4
+slider117:0<0,800000000,1>-Curve 11 point 5
+slider118:0<0,800000000,1>-Curve 11 point 6
+slider119:0<0,800000000,1>-Curve 11 point 7
+slider120:0<0,800000000,1>-Curve 11 point 8
+slider121:0<0,800000000,1>-Curve 12 point 1
+slider122:0<0,800000000,1>-Curve 12 point 2
+slider123:0<0,800000000,1>-Curve 12 point 3
+slider124:0<0,800000000,1>-Curve 12 point 4
+slider125:0<0,800000000,1>-Curve 12 point 5
+slider126:0<0,800000000,1>-Curve 12 point 6
+slider127:0<0,800000000,1>-Curve 12 point 7
+slider128:0<0,800000000,1>-Curve 12 point 8
+slider129:0<0,800000000,1>-Curve 13 point 1
+slider130:0<0,800000000,1>-Curve 13 point 2
+slider131:0<0,800000000,1>-Curve 13 point 3
+slider132:0<0,800000000,1>-Curve 13 point 4
+slider133:0<0,800000000,1>-Curve 13 point 5
+slider134:0<0,800000000,1>-Curve 13 point 6
+slider135:0<0,800000000,1>-Curve 13 point 7
+slider136:0<0,800000000,1>-Curve 13 point 8
+slider137:0<0,800000000,1>-Curve 14 point 1
+slider138:0<0,800000000,1>-Curve 14 point 2
+slider139:0<0,800000000,1>-Curve 14 point 3
+slider140:0<0,800000000,1>-Curve 14 point 4
+slider141:0<0,800000000,1>-Curve 14 point 5
+slider142:0<0,800000000,1>-Curve 14 point 6
+slider143:0<0,800000000,1>-Curve 14 point 7
+slider144:0<0,800000000,1>-Curve 14 point 8
+slider145:0<0,800000000,1>-Curve 15 point 1
+slider146:0<0,800000000,1>-Curve 15 point 2
+slider147:0<0,800000000,1>-Curve 15 point 3
+slider148:0<0,800000000,1>-Curve 15 point 4
+slider149:0<0,800000000,1>-Curve 15 point 5
+slider150:0<0,800000000,1>-Curve 15 point 6
+slider151:0<0,800000000,1>-Curve 15 point 7
+slider152:0<0,800000000,1>-Curve 15 point 8
+slider153:0<0,800000000,1>-Curve 16 point 1
+slider154:0<0,800000000,1>-Curve 16 point 2
+slider155:0<0,800000000,1>-Curve 16 point 3
+slider156:0<0,800000000,1>-Curve 16 point 4
+slider157:0<0,800000000,1>-Curve 16 point 5
+slider158:0<0,800000000,1>-Curve 16 point 6
+slider159:0<0,800000000,1>-Curve 16 point 7
+slider160:0<0,800000000,1>-Curve 16 point 8
+
+options:gmem=tobo_rack
+in_pin:in 1
+in_pin:in 2
+in_pin:sidechain 1
+in_pin:sidechain 2
+out_pin:out 1
+out_pin:out 2
+out_pin:sidechain 1
+out_pin:sidechain 2
+
+@init
+ext_noinit = 1;
+function cv_bend(x, c) ( x = max(0, min(1, x)); c >= 0 ? 1 - (1 - x) ^ (1 + 4 * c) : x ^ (1 - 4 * c) );
+function cv_dec(v) local(w) (
+  w = floor(v + 0.5) - 1;
+  cv_x = (w - floor(w / 3841) * 3841) / 3840; w = floor(w / 3841);
+  cv_y = (w - floor(w / 1001) * 1001) / 1000; cv_c = (floor(w / 1001) - 100) / 100;
+);
+function cv_at(n, p) local(i, v, px, py, out, done) (
+  out = p; done = 0; px = -1; i = 0;
+  loop(8,
+    v = slider(33 + 8 * n + i);
+    !done && v >= 1 ? (
+      cv_dec(v);
+      px < 0 ? ( out = cv_y; p <= cv_x ? done = 1; ) : (
+        p <= cv_x ? (
+          out = py + (cv_y - py) * cv_bend(cv_x > px ? (p - px) / (cv_x - px) : 1, cv_c); done = 1;
+        ) : out = cv_y;
+      );
+      px = cv_x; py = cv_y;
+    );
+    i += 1;
+  );
+  max(0, min(1, out))
+);
+
+@block
+cv_n = 0;
+loop(16, slider(1 + cv_n) = cv_at(cv_n, max(0, min(1, slider(17 + cv_n)))); cv_n += 1;);
+
+@sample
+spl0 = spl0; spl1 = spl1;

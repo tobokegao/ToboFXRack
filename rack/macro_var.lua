@@ -257,6 +257,11 @@ return function(H)
       local _, ex = read(track)
       local w = u(150)
       if H.pill(pdl, "mxv", "Exclude from Variations", w, excluded(ex, "v", mmenu.m), H.BLUE) then A.exclude(track, "v", mmenu.m); r.ImGui_CloseCurrentPopup(ctx) end
+
+      local mf = H.state.macro_fx(mmenu.m)
+      if mf and H.pill(pdl, "mxl", "Its link...", w, false, H.BLUE) then
+        H.link_menu(track, mf, mmenu.m <= 8 and mmenu.m - 1 or mmenu.m - 9, "Macro " .. mmenu.m); r.ImGui_CloseCurrentPopup(ctx)
+      end
       if H.pill(pdl, "mxr", "Exclude from Rand", w, excluded(ex, "r", mmenu.m), H.BLUE) then A.exclude(track, "r", mmenu.m); r.ImGui_CloseCurrentPopup(ctx) end
       r.ImGui_EndPopup(ctx)
     else
