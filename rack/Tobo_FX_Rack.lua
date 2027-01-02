@@ -1,4 +1,4 @@
--- Tobo FX Rack 0.3.0 - Copyright (C) 2026 Tobokegao - AGPL-3.0 (see LICENSE and THIRD_PARTY_NOTICES.md)
+-- Tobo FX Rack 0.4.0 - Copyright (C) 2026 Tobokegao - AGPL-3.0 (see LICENSE and THIRD_PARTY_NOTICES.md)
 
 
 
@@ -370,8 +370,8 @@ end
 local function header(x0, w, fill)
   local L, R, T, B = u(x0) + LNp, u(x0 + w) - LNp, FN.band()
   r.ImGui_DrawList_AddRectFilled(dl, ox + L, oy + T, ox + R, oy + B, col(fill), u(4) - LNp, r.ImGui_DrawFlags_RoundCornersTop())
-  local dk = FN.TH.name == "dark"; if dk then FXRACK_RAW(true) end
-  r.ImGui_DrawList_AddRectFilled(dl, ox + L, oy + B, ox + R, oy + B + LNp, col(dk and 0x26292c or INK))
+  local dk = FN.TH.dark; if dk then FXRACK_RAW(true) end
+  r.ImGui_DrawList_AddRectFilled(dl, ox + L, oy + B, ox + R, oy + B + LNp, col(dk and FN.TH.SCREEN or INK))
   if dk then FXRACK_RAW(false) end
 end
 local function on_text(fill) return (fill == BLUE or fill == INK) and WHITE or INK end
@@ -3858,7 +3858,7 @@ function FN.context_menu()
       if r.ImGui_MenuItem(ctx, ("Zoom %gx"):format(z), nil, Z == z) then set_zoom(z); r.SetExtState(EXT, "zoom", tostring(z), true) end
     end
     r.ImGui_Separator(ctx)
-    for _, e in ipairs({ { "light", "Light colours" }, { "dark", "Dark colours" } }) do
+    for _, e in ipairs({ { "light", "Light colours" }, { "dark", "Dark colours" }, { "theme", "Colours of the REAPER theme" } }) do
       if r.ImGui_MenuItem(ctx, e[2], nil, FN.TH.name == e[1]) then FN.TH.next = e[1]; r.SetExtState(EXT, "theme", e[1], true) end
     end
     r.ImGui_Separator(ctx)

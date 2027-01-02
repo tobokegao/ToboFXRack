@@ -52,7 +52,7 @@ The [manual](docs/manual.md) explains everything with pictures and lists all cus
 2. Drag a knob up or down to change it. Hold Shift for fine steps, and double-click to reset it.
 3. Drag the `+` of a macro onto a knob, then turn the macro. Right-click the knob to set the range or remove the link.
 4. In the MOD panel, choose a modulator type (for example, LFO) and drag its `+` onto a knob in the same way.
-5. Right-click an empty part of the rack for the menu: zoom, light or dark colours, folding, level meters, the step sequencer, the tracker, the note gate, the Dynameter, rack presets and docking.
+5. Right-click an empty part of the rack for the menu: zoom, colours (light, dark or from your REAPER theme), folding, level meters, the step sequencer, the tracker, the note gate, the Dynameter, rack presets and docking.
 
 A panel made for a plug-in has a Knobs button in its header. Click it to switch to the plain knobs, and click Graph to switch back. Double-click a header to fold the panel.
 

@@ -40,7 +40,7 @@ The rack shows the FX of the selected track from left to right.
 4. **Level meters**: the level after each FX. Add them from the menu.
 5. **OUT**: the level at the end of the track.
 
-Right-click an empty part of the rack for its menu. The zoom can be 1x, 1.25x, 1.5x or 2x. Choose "Dark colours" there for greys that match REAPER 7's default theme, and "Light colours" to go back. The rack remembers your choice.
+Right-click an empty part of the rack for its menu. The zoom can be 1x, 1.25x, 1.5x or 2x. Choose "Dark colours" there for greys that match REAPER 7's default theme, and "Light colours" to go back. "Colours of the REAPER theme" puts the rack on the background colour of the theme you use and picks light or dark panels to go with it. It follows when you change the theme. The rack remembers your choice.
 
 <img src="img/dark.png" width="752" alt="The rack in the dark colours">
 
