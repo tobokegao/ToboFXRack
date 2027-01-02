@@ -155,6 +155,7 @@ return function(H, S)
     local function X_of(f) return L + (R - L) * (math.log(math.max(20, math.min(20000, f))) - LO) / (HI - LO) end
 
     local VB = B + 11
+    FXRACK_RAW(true)
     M.abyss_vortex(st, track, d, P, ox + u(gx + 1), oy + u(gy + 1), ox + u(gx + GW - 1), oy + u(VB))
     for _, g in ipairs({ { 100, "100" }, { 1000, "1k" }, { 10000, "10k" } }) do
       local X = X_of(g[1])
@@ -171,6 +172,7 @@ return function(H, S)
     end
     H.text(gx + 6, ("HP %d Hz"):format(math.floor(fh + 0.5)), 3, 0xffffff, gy + 6)
     H.text(gx + GW - 6, vl >= 0.9999 and "LP open" or ("LP %d Hz"):format(math.floor(fl + 0.5)), 3, 0xffffff, gy + 6, "r")
+    FXRACK_RAW(false)
     if (hp or lp) and H.mouse.pressed and not H.busy() and H.hit_rect(gx, T, GW, B - T) then
       local mx = H.mouse.x / (u(10000) / 10000)
       local which = (math.abs(mx - xa) <= math.abs(mx - xb) and hp) and hp or (lp or hp)

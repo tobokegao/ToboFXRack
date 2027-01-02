@@ -1,4 +1,4 @@
--- Tobo FX Rack 0.2.0 - Copyright (C) 2026 Tobokegao - AGPL-3.0 (see LICENSE and THIRD_PARTY_NOTICES.md)
+-- Tobo FX Rack 0.3.0 - Copyright (C) 2026 Tobokegao - AGPL-3.0 (see LICENSE and THIRD_PARTY_NOTICES.md)
 
 
 
@@ -27,6 +27,9 @@ FXRACK_LET = {}
 local SCRIPT_DIR = debug.getinfo(1, "S").source:match("@?(.*[/\\])")
 local EXT = "tobo_fx_rack"
 local TEST = FXRACK_TEST
+
+FN.TH = dofile(SCRIPT_DIR .. "theme.lua")(r, FXRACK_THEME or reaper.GetExtState(EXT, "theme"))
+function FXRACK_RAW(v) FN.TH.raw(v) end
 FN.uni = not (TEST and TEST.old_look)
 
 for _, k in ipairs({ "zoom", "dock", "lastdock" }) do
@@ -62,7 +65,7 @@ local u
 do local floor = math.floor; u = function(v) return floor(v * Z + 0.5) end end
 local function col(c) return (c << 8) | 255 end
 local function set_zoom(z)
-  Z = z; LNp = math.max(1, math.floor(Z + 0.49)); SZ = { CAPS[1] * Z / CAPR, nil, CAPS[3] * Z / CAPR }
+  Z = z; FN.TH.zoom(z); LNp = math.max(1, math.floor(Z + 0.49)); SZ = { CAPS[1] * Z / CAPR, nil, CAPS[3] * Z / CAPR }
 end
 set_zoom(Z)
 local function font(f) if cur ~= f then if cur then r.ImGui_PopFont(ctx) end r.ImGui_PushFont(ctx, fonts[f], SZ[f]); cur = f end end
@@ -367,7 +370,9 @@ end
 local function header(x0, w, fill)
   local L, R, T, B = u(x0) + LNp, u(x0 + w) - LNp, FN.band()
   r.ImGui_DrawList_AddRectFilled(dl, ox + L, oy + T, ox + R, oy + B, col(fill), u(4) - LNp, r.ImGui_DrawFlags_RoundCornersTop())
-  r.ImGui_DrawList_AddRectFilled(dl, ox + L, oy + B, ox + R, oy + B + LNp, col(INK))
+  local dk = FN.TH.name == "dark"; if dk then FXRACK_RAW(true) end
+  r.ImGui_DrawList_AddRectFilled(dl, ox + L, oy + B, ox + R, oy + B + LNp, col(dk and 0x26292c or INK))
+  if dk then FXRACK_RAW(false) end
 end
 local function on_text(fill) return (fill == BLUE or fill == INK) and WHITE or INK end
 
@@ -3852,6 +3857,11 @@ function FN.context_menu()
     for _, z in ipairs({ 1, 1.25, 1.5, 2 }) do
       if r.ImGui_MenuItem(ctx, ("Zoom %gx"):format(z), nil, Z == z) then set_zoom(z); r.SetExtState(EXT, "zoom", tostring(z), true) end
     end
+    r.ImGui_Separator(ctx)
+    for _, e in ipairs({ { "light", "Light colours" }, { "dark", "Dark colours" } }) do
+      if r.ImGui_MenuItem(ctx, e[2], nil, FN.TH.name == e[1]) then FN.TH.next = e[1]; r.SetExtState(EXT, "theme", e[1], true) end
+    end
+    r.ImGui_Separator(ctx)
     if r.ImGui_MenuItem(ctx, state.FD.all() and "Unfold the rack" or "Fold the rack") then state.FD.set_all(not state.FD.all()) end
     r.ImGui_Separator(ctx)
 
@@ -3972,6 +3982,7 @@ end
 function FN.frame()
   local t0 = r.time_precise()
   local tr0 = r.time_precise()
+  FN.TH.frame()
   FN.refresh(); FN.holds()
 
 
@@ -4181,7 +4192,7 @@ function FN.frame()
   if open then r.defer(mv.run) end
 end
 
-FXRACK = { eqg = function() return EQG end, mod_shown = function(k) return mv.now[k + 1][1], mv.lead end, draw = { knob = knob, wave = FN.wave, label_box = label_box, center_text = function(...) return mv.center_text(...) end, wave_line = wave_line, wave_at = wave_at, wave_dot = wave_dot, dl = function() return dl end, col = col, ink = INK, white = WHITE,
+FXRACK = { theme = FN.TH, eqg = function() return EQG end, mod_shown = function(k) return mv.now[k + 1][1], mv.lead end, draw = { knob = knob, wave = FN.wave, label_box = label_box, center_text = function(...) return mv.center_text(...) end, wave_line = wave_line, wave_at = wave_at, wave_dot = wave_dot, dl = function() return dl end, col = col, ink = INK, white = WHITE,
     pale = PALE, blue = BLUE, onc = ONC, orange = ORANGE, desk = DESK, lnp = function() return LNp end },
   mod_set = mod_set, mp = mp, link_param = link_param, learn_start = function(k) learn = { src = k, sig = select(4, FN.touched()) } end,
   learning = function() return learn end, make_link = make_link, unlink = unlink, set_range = set_range, macros = macros, PW = PW,

@@ -6381,6 +6381,7 @@ return function(H0, S)
     local L0, T0, R0, B0 = ox + u(x), oy + u(WY(y)), ox + u(x + w), oy + u(WY(y + h))
     local L, T, R, B = L0 + u(4), T0 + u(4), R0 - u(4), B0 - u(4)
     local function A(rgb, a) return (rgb << 8) | math.floor(a * 255 + 0.5) end
+    FXRACK_RAW(true)
     r.ImGui_DrawList_AddRectFilled(dl, L0, T0, R0, B0, A(0x141618, 1))
     r.ImGui_DrawList_PushClipRect(dl, L0, T0, R0, B0, true)
 
@@ -6427,6 +6428,7 @@ return function(H0, S)
       for _, p in ipairs(pts) do r.ImGui_DrawList_AddCircleFilled(dl, L + (R - L) * p[1], T + (B - T) * p[2], u(1.7), A(0xffffff, 1)) end
     end
     r.ImGui_DrawList_PopClipRect(dl)
+    FXRACK_RAW(false)
     d.t1_view = { pat = pat, pts = pts and #pts or 0, grid = c.grid, read_ms = c.ms, reads = c.reads, seek = sp }
   end
   DRAW.t1 = function(track, d, x0)
